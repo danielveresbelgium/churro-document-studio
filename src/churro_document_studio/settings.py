@@ -43,6 +43,9 @@ class BackendPanel(QGroupBox):
         scan.clicked.connect(self.scan)
         self.test = QPushButton(tr2("Verbinding testen|Test connection"))
         self.test.clicked.connect(self.probe)
+        self.process = QProcess(self)
+        self.process.finished.connect(self.probe_finished)
+        self.process.errorOccurred.connect(self.probe_error)
         form.addRow(scan, self.test)
         self.info = QLabel()
         self.info.setTextFormat(Qt.PlainText)
@@ -101,29 +104,27 @@ class BackendPanel(QGroupBox):
         if not Path(exe).is_file():
             self.info.setText(tr2("Kies Churro Python.|Choose Churro Python."))
             return
-        proc = QProcess(self)
-        self.window().finished.connect(proc.kill)
         self.test.setEnabled(False)
         self.info.setText(tr2("Controleren…|Checking…"))
+        self.process.start(exe, args)
 
-        def done(*_):
-            result = bytes(proc.readAllStandardOutput()).decode("utf8", "replace")
-            if proc.exitCode() or proc.error() == QProcess.FailedToStart:
-                result += tr2(
-                    "Controleer Python, CUDA en lokaal model.|Check Python, CUDA and local model."
-                )
-                result += (
-                    "\n"
-                    + bytes(proc.readAllStandardError()).decode("utf8", "replace")[
-                        -230:
-                    ]
-                )
-            self.info.setText(result)
-            self.test.setEnabled(True)
-            proc.deleteLater()
+    def stop_probe(self):
+        # The probe belongs to this dialog, not the resident OCR worker.
+        if self.process.state() != QProcess.NotRunning:
+            self.process.kill()
+            self.process.waitForFinished(2000)
 
-        proc.finished.connect(done)
-        proc.errorOccurred.connect(
-            lambda e: done() if e == QProcess.FailedToStart else None
-        )
-        proc.start(exe, args)
+    def probe_error(self, error):
+        if error == QProcess.FailedToStart:
+            self.probe_finished(-1)
+
+    def probe_finished(self, code):
+        result = bytes(self.process.readAllStandardOutput()).decode("utf8", "replace")
+        details = bytes(self.process.readAllStandardError()).decode("utf8", "replace")
+        if code:
+            result += tr2(
+                "Controleer Python, CUDA en lokaal model.|Check Python, CUDA and local model."
+            )
+            result += "\n" + details[-230:]
+        self.info.setText(result)
+        self.test.setEnabled(True)

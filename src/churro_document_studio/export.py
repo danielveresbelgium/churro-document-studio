@@ -2,6 +2,7 @@ import csv
 import html
 import io
 
+from .translations import tr2
 from .projects import dump
 from .records import ET, children, grid, readable, tables
 
@@ -37,7 +38,7 @@ def export(record, fmt, original, idx, status):
         )
     ts = tables(ET.fromstring(xml))
     if idx < 0 or idx >= len(ts):
-        raise ValueError("Kies een bestaande tabel / Select an existing table")
+        raise ValueError(tr2("Kies een bestaande tabel|Select an existing table"))
     out = io.StringIO()
     writer = csv.writer(out, delimiter=";" if fmt == "Excel" else ",")
     rows = grid(ts[idx])

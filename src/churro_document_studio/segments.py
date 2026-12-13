@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from .translations import tr2
 from .projects import PROJECTS, dump, enhance
 from .records import children, grid, parse, tables
 
@@ -34,7 +35,7 @@ from .records import children, grid, parse, tables
 def propose(im, n, auto):
     w, h = im.size
     if h < n:
-        raise ValueError("Too few pixels / Te weinig pixels")
+        raise ValueError(tr2("Te weinig pixels|Too few pixels"))
     cuts = [round(h * i / n) for i in range(n + 1)]
     if not auto:
         return cuts
@@ -354,13 +355,13 @@ class Planner(QDialog):
 def mapped(values, rules):
     result = {}
     if len(rules) != len(values):
-        raise ValueError("Kolomaantal / Column count")
+        raise ValueError(tr2("Kolomaantal|Column count"))
     for value, rule in zip(values, rules):
         targets, separator = rule
         parts = [value]
         if len(targets) > 1:
             if not separator:
-                raise ValueError("Scheidingsteken / Separator")
+                raise ValueError(tr2("Scheidingsteken|Separator"))
             parts = value.split(separator, len(targets) - 1)
         for key, part in zip(targets, parts):
             result.setdefault(key, []).append(part)
@@ -657,7 +658,7 @@ class Results(QDialog):
             return
         t = 1
         if len(ts) > 1:
-            t, ok = QInputDialog.getInt(self, "Table", "№", 1, 1, len(ts))
+            t, ok = QInputDialog.getInt(self, self.tr("Tabel|Table"), "№", 1, 1, len(ts))
             if not ok:
                 return
         values = grid(ts[t - 1])

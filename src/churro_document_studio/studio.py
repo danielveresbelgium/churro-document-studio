@@ -4,7 +4,7 @@ import time
 import traceback
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QLockFile, QProcess, Qt, QTimer
+from PySide6.QtCore import QEvent, QLockFile, QProcess, QSignalBlocker, Qt, QTimer
 from PySide6.QtGui import QFont, QIcon, QKeySequence, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
@@ -36,14 +36,19 @@ from .export import export
 from .projects import PROJECTS, digest, dump, enhance, load_image, now, save
 from .records import readable
 from .settings import BackendPanel
-from .translations import PREF, STATES, statuses, tr2
+from .translations import JOB_LABELS, PREF, STATES, Message, StandardButtons, statuses, tr2
 from .viewer import Viewer
 
 APP = "Churro Document Studio"
+TOOL_LABELS = ("Verschuiven|Pan", "Selectie|Select", "Verticaal splitsen|Vertical split",
+               "Horizontaal splitsen|Horizontal split")
+TAB_LABELS = ("Leestekst|Text", "Tabel|Table", "Bron-XML|Original XML",
+              "Correcties · XML|Corrected XML", "Informatie|Information")
 
 
 def button(label, fn):
     b = QPushButton(tr2(label))
+    b.setProperty("translation", label)
     b.clicked.connect(lambda: fn())
     return b
 
@@ -85,6 +90,8 @@ sys.excepthook = error
 class Studio(Editor, QMainWindow):
     def __init__(self):
         super().__init__()
+        self.standard_buttons = StandardButtons(self)
+        QApplication.instance().installTranslator(self.standard_buttons)
         self.setWindowIcon(QIcon(str(Path(__file__).with_name("studio.ico"))))
         self.setAcceptDrops(True)
         self.lock = True
@@ -114,17 +121,7 @@ class Studio(Editor, QMainWindow):
         self.page.setRange(1, 1)
         self.page.valueChanged.connect(self.navigate)
         self.pages = QLabel("/ 1")
-        self.tools = combo(
-            [
-                tr2(x)
-                for x in [
-                    "Verschuiven|Pan",
-                    "Selectie|Select",
-                    "Verticaal splitsen|Vertical split",
-                    "Horizontaal splitsen|Horizontal split",
-                ]
-            ]
-        )
+        self.tools = combo([tr2(key) for key in TOOL_LABELS])
         self.tools.currentIndexChanged.connect(self.tool)
         self.pick = combo([])
         self.pick.currentIndexChanged.connect(self.select)
@@ -154,30 +151,30 @@ class Studio(Editor, QMainWindow):
         for editbox in (self.text, self.xml, self.raw, self.info, self.notes):
             editbox.setAcceptDrops(False)
         self.grid.installEventFilter(self)
-        self.tabs.addTab(self.text, tr2("Leestekst|Text"))
+        self.tabs.addTab(self.text, tr2(TAB_LABELS[0]))
         self.tabs.addTab(
             panel(
                 row(
                     self.tables,
                     self.verify,
-                    button("+ " + tr2("Rij|Row"), lambda: self.structure("r+")),
+                    button("+ Rij|+ Row", lambda: self.structure("r+")),
                     button("↑", lambda: self.structure("up")),
                     button("↓", lambda: self.structure("down")),
                 ),
                 self.grid,
             ),
-            tr2("Tabel|Table"),
+            tr2(TAB_LABELS[1]),
         )
-        self.tabs.addTab(self.raw, tr2("Bron-XML|Original XML"))
+        self.tabs.addTab(self.raw, tr2(TAB_LABELS[2]))
         self.tabs.addTab(
             panel(
                 self.xml,
                 button("XML toepassen op tabel|Apply XML to table", self.apply_xml),
             ),
-            tr2("Correcties · XML|Corrected XML"),
+            tr2(TAB_LABELS[3]),
         )
         self.tabs.addTab(
-            panel(self.status, self.info, self.notes), tr2("Informatie|Information")
+            panel(self.status, self.info, self.notes), tr2(TAB_LABELS[4])
         )
         self.tabs.currentChanged.connect(self.update_info)
         self.pick.setMinimumContentsLength(17)
@@ -212,10 +209,13 @@ class Studio(Editor, QMainWindow):
         self.toolbar.setMovable(False)
 
         def menu(title):
-            return self.menuBar().addMenu(tr2(title))
+            item = self.menuBar().addMenu(tr2(title))
+            item.menuAction().setProperty("translation", title)
+            return item
 
         def action(m, title, fn, key="", bar=False):
             a = m.addAction(tr2(title))
+            a.setProperty("translation", title)
             a.triggered.connect(lambda: fn())
             if key:
                 a.setShortcut(key)
@@ -327,14 +327,13 @@ class Studio(Editor, QMainWindow):
         self.airs = combo(statuses())
         self.airs.activated.connect(self.check_segment)
         self.airs_label = QLabel(tr2("Segmentstatus|Segment status"))
-        self.tabs.widget(4).layout().insertWidget(
-            0, QLabel(tr2("Documentstatus|Document status"))
-        )
+        self.document_label = QLabel(tr2("Documentstatus|Document status"))
+        self.tabs.widget(4).layout().insertWidget(0, self.document_label)
         self.tabs.widget(4).layout().insertWidget(0, self.airs)
         self.tabs.widget(4).layout().insertWidget(0, self.airs_label)
         self.stop = action(ocr, "Annuleren|Cancel", self.cancel, "Esc", True)
         self.stop.setEnabled(False)
-        self.progress = QLabel()
+        self.progress = Message()
         self.statusBar().addWidget(self.progress, 1)
         self.gpu = QLabel("HF · churro-3B · CUDA")
         self.statusBar().addPermanentWidget(self.gpu)
@@ -390,6 +389,42 @@ class Studio(Editor, QMainWindow):
         QSplitter::handle {{background:{line};}}
         """)
 
+    def retranslate(self):
+        # Only update presentation. Rebuilding the record would clear editor history.
+        for menu in self.menuBar().actions():
+            for action in [menu, *menu.menu().actions()]:
+                if key := action.property("translation"):
+                    action.setText(tr2(key))
+        for button in self.splitter.findChildren(QPushButton):
+            if key := button.property("translation"):
+                button.setText(tr2(key))
+        for i, label in enumerate(TAB_LABELS):
+            self.tabs.setTabText(i, tr2(label))
+        for control in (self.tools, self.status, self.verify, self.airs):
+            labels = [tr2(key) for key in TOOL_LABELS] if control is self.tools else statuses()
+            with QSignalBlocker(control):
+                for i, label in enumerate(labels):
+                    control.setItemText(i, label)
+        self.airs_label.setText(tr2("Segmentstatus|Segment status"))
+        self.airs.setToolTip(self.airs_label.text())
+        self.document_label.setText(tr2("Documentstatus|Document status"))
+        self.notes.setPlaceholderText(tr2("Opmerkingen|Notes"))
+        self.links.setPlaceholderText(tr2("Regio’s|Regions"))
+        with QSignalBlocker(self.pick):
+            for i, record in enumerate(self.project["records"]):
+                self.pick.setItemText(i, self.record_label(i, record))
+        with QSignalBlocker(self.tables):
+            for i in range(self.tables.count()):
+                _, _, suffix = self.tables.itemText(i).partition(" ")
+                self.tables.setItemText(i, tr2("Tabel|Table") + " " + suffix)
+        with QSignalBlocker(self.grid):
+            for i in range(self.grid.rowCount()):
+                state = self.rec["rows"].get(f"{self.t}:{i}", "unverified")
+                self.grid.verticalHeaderItem(i).setToolTip(statuses()[STATES.index(state)])
+        self.progress.retranslate()
+        self.batch.retranslate()
+        self.title()
+
     def settings(self):
         panel = BackendPanel(self)
         panel.setEnabled(not self.busy)
@@ -399,32 +434,42 @@ class Studio(Editor, QMainWindow):
         profile.setMinimumContentsLength(21)
         lang = combo(["NL", "EN"])
         lang.setCurrentText(PREF.value("language", "NL"))
-        theme = combo(["Dark", "Light"])
-        theme.setCurrentText(PREF.value("theme", "Dark"))
+        theme = combo([tr2("Donker|Dark"), tr2("Licht|Light")])
+        theme.setCurrentIndex(int(PREF.value("theme", "Dark") == "Light"))
         font = QSpinBox()
         font.setRange(8, 24)
         font.setValue(int(PREF.value("font", 10)))
-        if self.dialog(
+        dialog = self.dialog(
             "Instellingen|Settings",
             [
-                ("Taal na herstart|Language after restart", lang),
+                ("Taal|Language", lang),
                 ("Thema|Theme", theme),
                 ("Lettergrootte|Font size", font),
                 ("OCR-profiel|OCR profile", profile),
                 ("", panel),
             ],
-        ):
-            if not self.busy and panel.save():
-                self.batch.unload()
+        )
+        dialog.finished.connect(panel.stop_probe)
+        if dialog.exec():
+            backend_changed = not self.busy and panel.save()
             chosen = "--stable" if profile.currentIndex() else "--graph"
-            if chosen != self.profile and not self.busy:
+            language = lang.currentText()
+            color = ("Dark", "Light")[theme.currentIndex()]
+            size = font.value()
+            changed = language != PREF.value("language", "NL")
+            restyle = color != PREF.value("theme", "Dark") or size != int(PREF.value("font", 10))
+            if not self.busy and (backend_changed or chosen != self.profile):
                 self.batch.unload()
                 self.profile = chosen
                 PREF.setValue("profile", chosen)
-            PREF.setValue("theme", theme.currentText())
-            PREF.setValue("language", lang.currentText())
-            PREF.setValue("font", font.value())
-            self.theme()
+            PREF.setValue("theme", color)
+            PREF.setValue("language", language)
+            PREF.setValue("font", size)
+            PREF.sync()
+            if changed:
+                self.retranslate()
+            if restyle:
+                self.theme()
 
     def dialog(self, title, fields):
         d = QDialog(self)
@@ -436,7 +481,8 @@ class Studio(Editor, QMainWindow):
         buttons.accepted.connect(d.accept)
         buttons.rejected.connect(d.reject)
         layout.addRow(buttons)
-        return d.exec()
+        # The caller owns the dialog through exec() and the subsequent field reads.
+        return d
 
     def ask(self, s):
         return (
@@ -613,7 +659,7 @@ class Studio(Editor, QMainWindow):
         if suffix == ".json":
             project = json.loads(p.read_bytes())
             if project.get("studio") != 1:
-                raise ValueError("Churro project?")
+                raise ValueError(tr2("Ongeldig Churro-project|Invalid Churro project"))
             source = project["source"]
             if source and (
                 not Path(source).is_file() or digest(source) != project["hash"]
@@ -696,6 +742,12 @@ class Studio(Editor, QMainWindow):
         self.refresh(len(self.project["records"]) - 1)
         self.mark("import / OCR")
 
+    @staticmethod
+    def record_label(index, record):
+        kind = record.get("kind")
+        description = tr2(JOB_LABELS[kind]) if kind in JOB_LABELS else kind or Path(record["source"]).name
+        return f"{index + 1} · p.{record['page']} · {description}"
+
     def refresh(self, index=None):
         self.lock = True
         self.notes.setPlainText(self.project["notes"])
@@ -703,9 +755,7 @@ class Studio(Editor, QMainWindow):
         self.pick.clear()
         selected = -1
         for i, r in enumerate(self.project["records"]):
-            self.pick.addItem(
-                f"{i + 1} · p.{r['page']} · {r.get('kind', Path(r['source']).name)}"
-            )
+            self.pick.addItem(self.record_label(i, r))
             if r["page"] == self.page.value():
                 selected = i
         self.pick.setCurrentIndex(selected if index is None else index)
@@ -762,9 +812,7 @@ class Studio(Editor, QMainWindow):
         self.rebuild()
         if r.get("pending"):
             self.grid.setEnabled(False)
-            self.progress.setText(
-                tr2("XML toepassen voor tabelweergave|Apply XML to view table")
-            )
+            self.progress.message("XML toepassen voor tabelweergave|Apply XML to view table")
 
     def update_info(self):
         if self.tabs.currentIndex() == 4:
@@ -828,10 +876,11 @@ class Studio(Editor, QMainWindow):
         for f, v in zip(fields, [self.light, self.contrast]):
             f.setRange(1, 250)
             f.setValue(v)
-        if self.dialog(
+        dialog = self.dialog(
             "Beeld|Image",
             [("Helderheid %|Brightness %", fields[0]), ("Contrast %", fields[1])],
-        ):
+        )
+        if dialog.exec():
             self.light, self.contrast = [f.value() for f in fields]
             self.view.show_image(enhance(self.im, self.light, self.contrast))
 
@@ -884,7 +933,8 @@ class Studio(Editor, QMainWindow):
                     )
                 ).scaled(700, 500, Qt.KeepAspectRatio, Qt.SmoothTransformation)
             )
-            if not self.dialog("Voorbeeld|Preview", [(str(box), label)]):
+            dialog = self.dialog("Voorbeeld|Preview", [(str(box), label)])
+            if not dialog.exec():
                 break
 
     def tick(self):
@@ -915,7 +965,7 @@ class Studio(Editor, QMainWindow):
         if self.busy or not self.im:
             return
         if digest(self.project["source"]) != self.project["hash"]:
-            raise ValueError("SHA-256 mismatch")
+            raise ValueError(tr2("SHA-256 wijkt af|SHA-256 mismatch"))
         self.jobs = (
             [(i + 1, "page", None) for i in range(self.page.maximum())]
             if op == "all"
@@ -990,9 +1040,10 @@ class Studio(Editor, QMainWindow):
             return
         formats = combo(["TXT", "XML", "CSV", "Excel", "HTML", "JSON"])
         source = combo([tr2("Gecorrigeerd|Corrected"), tr2("Oorspronkelijk|Original")])
-        if not self.dialog(
+        dialog = self.dialog(
             "Export", [("Formaat|Format", formats), ("Versie|Version", source)]
-        ):
+        )
+        if not dialog.exec():
             return
         fmt = formats.currentText()
         original = bool(source.currentIndex())

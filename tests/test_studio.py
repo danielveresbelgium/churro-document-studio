@@ -44,3 +44,63 @@ class Checks(unittest.TestCase):
         self.assertTrue(Studio.target(w, target, "A,B"))
         self.assertEqual(target.read_text(), "A,B")
         self.assertFalse(Studio.target(w, SAMPLE, "blocked"))
+
+    def test_language_switch_preserves_live_document(self):
+        from copy import deepcopy
+        from unittest.mock import patch
+
+        from PySide6.QtCore import QEvent, QSettings, QTimer
+        from PySide6.QtWidgets import QApplication, QComboBox, QDialog
+        from churro_document_studio.settings import BackendPanel
+
+        app = QApplication.instance() or QApplication(["studio", "-platform", "offscreen"])
+        pref = backend.PREF
+        pref.setValue("language", "NL")
+        pref.setValue("backend/python", "test-python.exe")
+        window = Studio()
+        window.show()
+        try:
+            window.open_path(str(SAMPLE))
+            window.open_path(str(SAMPLE.with_suffix(".xml")), add=True)
+            window.text.insertPlainText("Correction")
+            window.view.box = [1, 2, 30, 40]
+            window.selection()
+            project = deepcopy(window.project)
+            editor = window.text
+            profile = window.profile
+            config = backend.current()
+            titles = []
+
+            def accept_settings():
+                dialog = app.activeModalWidget()
+                try:
+                    titles.append(dialog.windowTitle())
+                    language = next(c for c in dialog.findChildren(QComboBox)
+                                    if c.itemText(0) == "NL")
+                    language.setCurrentText(target)
+                finally:
+                    dialog.accept()
+
+            with patch.object(window.batch, "unload") as unload:
+                for target in ("EN", "NL", "EN", "NL", "EN"):
+                    QTimer.singleShot(0, accept_settings)
+                    window.settings()
+                    app.sendPostedEvents(None, QEvent.DeferredDelete)
+                    self.assertFalse(window.findChildren(BackendPanel))
+                    self.assertFalse(window.findChildren(QDialog))
+                    self.assertEqual(window.tabs.tabText(0), "Text" if target == "EN" else "Leestekst")
+                    self.assertEqual(window.menuBar().actions()[0].text(), "File" if target == "EN" else "Bestand")
+                    self.assertIs(window.text, editor)
+                    self.assertTrue(editor.document().isUndoAvailable())
+                    self.assertTrue(window.dirty)
+                    self.assertEqual(window.project, project)
+                    self.assertEqual(window.view.box, [1, 2, 30, 40])
+                    self.assertEqual(window.profile, profile)
+                    self.assertEqual(backend.current(), config)
+                    self.assertEqual(QSettings(pref.fileName(), QSettings.IniFormat).value("language"), target)
+                unload.assert_not_called()
+            self.assertEqual(titles, ["Instellingen", "Settings"] * 2 + ["Instellingen"])
+        finally:
+            window.dirty = False
+            window.close()
+            pref.clear()

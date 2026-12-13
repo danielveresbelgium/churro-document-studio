@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Fix deleted settings fields and keep form dialogs alive while their values are read.
+- Stop an in-progress connection check before its settings controls are released.
+- Switch Dutch and English immediately without resetting the document, edits or OCR worker.
+
 ## 0.2.0 — 2026-12-13
 
 - Separate Studio installation, user data and backend interpreter.

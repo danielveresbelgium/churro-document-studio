@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from .translations import JOB_LABELS, Message
 from .backend import ROOT, command, current
 from .projects import digest, enhance, load_image, now
 
@@ -33,11 +34,12 @@ class Batch:
         self.keep.toggled.connect(
             lambda keep: self.unload() if not keep and not self.active else None
         )
-        self.model = QLabel(tr("Ontladen|Unloaded"))
+        self.model = Message()
+        self.model.message("Ontladen|Unloaded")
         self.bar = QProgressBar()
         self.bar.setRange(0, 1)
         self.bar.setValue(0)
-        self.state = QLabel()
+        self.state = Message()
         self.speed = QLabel()
         self.live = QPlainTextEdit()
         self.log = QPlainTextEdit()
@@ -73,10 +75,19 @@ class Batch:
         self.timer.timeout.connect(self.tick)
         self.timer.start(500)
 
+    def retranslate(self):
+        self.keep.setText(self.tr("Geladen houden|Keep loaded"))
+        self.model.retranslate()
+        self.details.setTabText(1, self.tr("Technisch log|Technical log"))
+        self.pause.setText(self.tr("Hervatten|Resume") if self.active and self.paused
+                           else self.tr("Pauzeren|Pause"))
+        self.state.retranslate()
+        self.tick()
+
     def load(self):
         if self.proc:
             return
-        self.model.setText(self.tr("Model laden…|Loading model…"))
+        self.model.message("Model laden…|Loading model…")
         self.proc = QProcess(self.w)
         self.proc.readyReadStandardOutput.connect(self.receive)
         self.proc.readyReadStandardError.connect(self.stderr)
@@ -127,12 +138,12 @@ class Batch:
             self.load()
             return
         self.retry = False
-        self.model.setText(self.tr("Ontladen|Unloaded"))
+        self.model.message("Ontladen|Unloaded")
         if self.active:
             self.finish(
-                self.tr("Geannuleerd|Cancelled")
+                "Geannuleerd|Cancelled"
                 if getattr(self, "intentional", False)
-                else self.tr("Onderbroken|Interrupted")
+                else "Onderbroken|Interrupted"
             )
         if code and not getattr(self, "intentional", False):
             self.w.warn(
@@ -153,7 +164,7 @@ class Batch:
         if w.busy or not jobs:
             return
         if digest(w.project["source"]) != w.project["hash"]:
-            raise ValueError("SHA-256 mismatch")
+            raise ValueError(self.tr("SHA-256 wijkt af|SHA-256 mismatch"))
         self.jobs = list(jobs)
         self.times = []
         self.started = time.monotonic()
@@ -221,8 +232,8 @@ class Batch:
                 if "ready" in event:
                     self.graph = event["profile"] == "CUDA Graphs"
                     self.ready = True
-                    self.model.setText(
-                        self.tr("Geladen · |Loaded · ") + event["profile"]
+                    self.model.message(
+                        "Geladen · |Loaded · ", event["profile"]
                     )
                     self.send()
                 elif self.active and "delta" in event:
@@ -242,12 +253,13 @@ class Batch:
                         f"{self.job['kind']} · {event['seconds']} s · {event['peakMiB']} MiB"
                     )
                     self.w.append(dict(**self.job, **event, date=now()))
-                    self.w.progress.setText(
-                        f"{self.job['kind']} · {event['seconds']:.2f} s"
+                    kind = self.job["kind"]
+                    self.w.progress.message(
+                        JOB_LABELS.get(kind, kind), f" · {event['seconds']:.2f} s"
                     )
                     self.w.backup()
                     if not self.jobs:
-                        self.finish(self.tr("Voltooid|Complete"))
+                        self.finish("Voltooid|Complete")
                     else:
                         self.send()
         except Exception as exc:
@@ -270,9 +282,9 @@ class Batch:
         elapsed = time.monotonic() - self.started
         phase = self.model.text()
         if self.segment_start:
-            phase = (
-                f"{self.job['kind']} · {time.monotonic() - self.segment_start:.0f} s"
-            )
+            kind = self.job["kind"]
+            label = self.tr(JOB_LABELS.get(kind, kind))
+            phase = f"{label} · {time.monotonic() - self.segment_start:.0f} s"
         if self.paused:
             phase += (
                 self.tr(" · pauze na segment| · pausing after segment")
@@ -297,8 +309,8 @@ class Batch:
         self.pause.setText(self.tr("Pauzeren|Pause"))
         self.w.stop.setEnabled(False)
         self.duration = round(time.monotonic() - self.started, 2)
-        self.state.setText(
-            f"{msg} · {len(self.times)}/{self.bar.maximum()} · {self.duration} s"
+        self.state.message(
+            msg, f" · {len(self.times)}/{self.bar.maximum()} · {self.duration} s"
         )
         if hasattr(self, "tmp"):
             self.tmp.cleanup()
@@ -308,4 +320,4 @@ class Batch:
     def cancel(self):
         self.unload()
         if self.active:
-            self.finish(self.tr("Geannuleerd|Cancelled"))
+            self.finish("Geannuleerd|Cancelled")

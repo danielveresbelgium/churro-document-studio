@@ -1,6 +1,9 @@
 import xml.etree.ElementTree as ET
 
 
+from .translations import tr2
+
+
 def tag(e):
     return e.tag.split("}")[-1]
 
@@ -41,7 +44,7 @@ def cell(e):
 
 def setcell(e, value):
     if any(tag(c) != "Line" or len(c) for c in e):
-        raise ValueError("Bewerk complexe cel in XML / Edit complex cell in XML")
+        raise ValueError(tr2("Bewerk complexe cel in XML|Edit complex cell in XML"))
     if not len(e) and e.text is not None:
         e.text = value
         return

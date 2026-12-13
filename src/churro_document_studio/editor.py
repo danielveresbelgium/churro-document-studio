@@ -31,10 +31,8 @@ class Editor:
             self.rec.update(text=self.text.toPlainText(), independent=True)
             self.status.setCurrentIndex(0)
             self.mark("text")
-            self.progress.setText(
-                tr2(
-                    "Leestekst apart · tabel en XML blijven onafhankelijk|Separate text · table and XML independent"
-                )
+            self.progress.message(
+                "Leestekst apart · tabel en XML blijven onafhankelijk|Separate text · table and XML independent"
             )
 
     def xml_change(self):
@@ -43,10 +41,8 @@ class Editor:
             self.rec["pending"] = True
             self.status.setCurrentIndex(0)
             self.grid.setEnabled(False)
-            self.progress.setText(
-                tr2(
-                    "Pas XML toe om de tabel bij te werken|Apply XML to update the table"
-                )
+            self.progress.message(
+                "Pas XML toe om de tabel bij te werken|Apply XML to update the table"
             )
             self.mark("XML")
 
@@ -88,14 +84,14 @@ class Editor:
         self.lock = False
         self.grid.setEnabled(True)
         self.render_table()
-        self.progress.setText(
-            tr2("Open een document of transcriptie|Open a document or transcript")
+        self.progress.message(
+            "Open een document of transcriptie|Open a document or transcript"
             if not self.rec
-            else tr2("Geen geldige XML · bron bewaard|No valid XML · original retained")
+            else "Geen geldige XML · bron bewaard|No valid XML · original retained"
             if self.tree is None
-            else tr2("Leestekst apart bewerkt|Text edited independently")
+            else "Leestekst apart bewerkt|Text edited independently"
             if self.rec["independent"]
-            else tr2("Gereed|Ready")
+            else "Gereed|Ready"
         )
 
     def render_table(self):
@@ -321,12 +317,10 @@ class Editor:
         a, b = QLineEdit(), QLineEdit()
         replace = QCheckBox(tr2("Alles vervangen|Replace all"))
         replace.setEnabled(self.editor() != self.raw)
-        if (
-            not self.dialog(
-                "Zoeken|Find", [("Zoek|Find", a), ("Door|With", b), ("", replace)]
-            )
-            or not a.text()
-        ):
+        dialog = self.dialog(
+            "Zoeken|Find", [("Zoek|Find", a), ("Door|With", b), ("", replace)]
+        )
+        if not dialog.exec() or not a.text():
             return
         ed = self.editor()
         if ed:
