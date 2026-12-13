@@ -1,6 +1,6 @@
-# Churro Document Studio 0.2.1
+# Churro Document Studio 0.3.0
 
-[Nederlands](README-NL.md) · [Release notes](docs/release-0.2.1.md)
+[Nederlands](README-NL.md) · [Release notes](docs/release-0.3.0.md)
 
 Churro Document Studio is a standalone Windows desktop application for transcribing historical documents. Connect a separate, configurable Churro backend to run OCR entirely on your own computer, or open existing transcripts without a GPU.
 
@@ -38,7 +38,7 @@ The installer obtains Python 3.13.13 if needed and installs Studio with pinned d
 ## Review a document
 
 1. Open or drop a JPG, PNG, TIFF, WebP or PDF. Use the page control for multipage files. Add an existing UTF-8 XML/TXT transcript with Ctrl+I. For a text-first workflow use File → Attach image.
-2. Zoom with the wheel and drag to pan. Use the rotation button, width, page, 1:1 or F11. View contains brightness, contrast, theme and font controls. Changes affect working copies only.
+2. Zoom with the wheel and drag to pan. Use the rotation button, width, page, 1:1 or F11. Use View for Image Adjustments, theme and font controls. Changes affect working copies only.
 3. Choose Select and drag a rectangle with the crosshair (Esc outside OCR cancels the drag and returns to Pan), or choose vertical or horizontal split and drag the divider. Center split restores the vertical midpoint. Ctrl+Space previews crops. Use View → Saved region to restore a selection.
 4. Choose an OCR command for a page, side, selection, both parts or all pages. Esc cancels. Each result gets its own entry in the right-hand selector. The GPU meter shows total card usage. Unload other models if memory runs low.
 5. Choose a table and double-click cells. Use Table for row and column tools. To move content, click the destination and Ctrl-click the source. Enter ditto expansions explicitly. Use [?] or […] to flag readings. Structural changes clear checks for that table and detach cell numbers from links while retaining regions and fragments.
@@ -47,6 +47,14 @@ The installer obtains Python 3.13.13 if needed and installs Studio with pinned d
 8. Save with Ctrl+S to Projects or another folder. Keep source files in place for SHA-256 verification. After interruption Studio offers recovery from Projects/recovery.json.
 9. Ctrl+E exports the current original or corrected record. TXT and HTML use readable text. XML requires well-formed XML. JSON includes both. CSV exports the selected table with verification status. Excel mode uses UTF-8 BOM and semicolons. Invalid model output remains accessible in the original tab.
 
+## Adjust a page while reading
+
+Open **View → Image Adjustments**. Drag a slider or type a value for **Brightness** and **Contrast** (−100 to +100) or **Sharpness** (0 to 100). Try **Faded Ink**, **High Contrast** or **Light Sharpening**, then fine-tune the values. Start low when sharpening to avoid emphasizing paper texture.
+
+**Live Preview** keeps your zoom and position. Toggle **Before / After** to compare with the page as it looked when you opened the dialog. **Original** and **Reset Adjustments** set all three values to zero while keeping deskew and crop. **Cancel** discards pending changes.
+
+Previews use at most 1,500 pixels on the longest edge. **Apply** recalculates at full working resolution from the source with the page geometry applied. Check fine strokes at 1:1. OCR, segmentation and PNG export use that result. Undo or redo the edit in the Image menu. Save the project to retain settings per page. Open adjusted projects in Studio 0.3.0 or later.
+
 ## Straighten and crop a page
 
 Use **Image** or the toolbar. Work on one page at a time. The scan and its SHA-256 stay unchanged.
@@ -54,7 +62,7 @@ Use **Image** or the toolbar. Work on one page at a time. The scan and its SHA-2
 - **Auto Deskew** suggests an angle from horizontal and vertical ink patterns. Check the preview and grid, especially on curved pages or faint handwriting. No suggestion is applied until you click **Apply**.
 - **Manual Deskew** adjusts the angle in 0.1° increments from −45° to +45°. Positive angles turn counterclockwise. **Straighten by Line** uses the nearest horizontal or vertical axis. Trace a long rule or baseline. Use **Reset** to start over or **Cancel** to discard.
 - **Crop** opens a separate viewer. Drag a rectangle, move it from inside or resize it with eight handles. The shaded margins will be excluded. Zoom with the wheel and use **Fit** to return. **Detect borders** suggests a box for uniform black or white borders. Check for marginal notes before **Apply Crop**. **Select** still limits OCR without changing the page.
-- Use **Undo Image Edit**, **Redo Image Edit** and **Reset Image** in the Image menu. Save the project to keep page edits and their history. **Export Processed Image** writes a new full-resolution PNG, including current brightness, contrast and view rotation.
+- Use **Undo Image Edit**, **Redo Image Edit** and **Reset Image** in the Image menu. Save the project to keep page edits and their history. **Export Processed Image** writes a new full-resolution PNG, including current brightness, contrast, sharpness and view rotation.
 
 Studio resamples from the source once for combined rotations and expands the canvas. Crops use pixel edges on the preceding working image, in left, top, right, bottom order. Existing transcripts retain their original image version. A ⚠ marks results, links and saved regions to review. After rotation, rectangles are enclosing boxes and split positions follow the transformed midpoint. Cropped-out areas may not be visible until you undo the crop. Check the geometry before repeating OCR.
 

@@ -26,7 +26,7 @@ class Viewer(QGraphicsView):
         self.image = im
         if im is None:
             return
-        self.scene().addPixmap(QPixmap.fromImage(ImageQt(im)))
+        self.page_item = self.scene().addPixmap(QPixmap.fromImage(ImageQt(im)))
         self.setSceneRect(0, 0, *im.size)
         pen = QPen(QColor("#ff984d"), 2)
         pen.setCosmetic(True)

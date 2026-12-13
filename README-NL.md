@@ -1,6 +1,6 @@
-# Churro Document Studio 0.2.1
+# Churro Document Studio 0.3.0
 
-[English](README.md) · [Versie 0.2.1](docs/release-0.2.1.md)
+[English](README.md) · [Versie 0.3.0](docs/release-0.3.0.md)
 
 Lees een scan en de transcriptie naast elkaar. Verdeel een register in stroken, vergelijk de oorspronkelijke XML met correcties en koppel twijfelachtige lezingen aan het bronbeeld. Studio is een onafhankelijk communityproject voor [Churro OCR](https://github.com/stanford-oval/Churro). Het is geen officieel product van Stanford University of de Churro-ontwikkelaars.
 
@@ -32,7 +32,7 @@ Het script haalt zo nodig Python 3.13.13 op en installeert Studio en de vastgele
 ## Documenten vergelijken
 
 1. Open een JPG, PNG, TIFF, WebP of PDF met Ctrl+O of sleep het naar het venster. Navigeer met het paginanummer. Een dubbele scan blijft één beeld. Gebruik Ctrl+I om een bestaande UTF-8 TXT/XML toe te voegen. Open je eerst tekst, kies dan Bestand → Afbeelding koppelen.
-2. Zoom met het wiel, verschuif met de muis en kies Breedte, Pagina of 1:1. De draaiknop roteert 90°. F11 schakelt volledig scherm in. Onder Beeld staan helderheid, contrast en instellingen. Taalwijzigingen gelden vanaf de volgende start.
+2. Zoom met het wiel, verschuif met de muis en kies Breedte, Pagina of 1:1. De draaiknop roteert 90°. F11 schakelt volledig scherm in. Onder Beeld staan Beeldinstellingen en Instellingen. Een taalwijziging werkt onmiddellijk.
 3. Kies Selectie en trek met de kruiscursor een rechthoek. Buiten OCR annuleert Esc het tekenen en activeert het de handcursor. Kies verticaal of horizontaal splitsen en versleep de lijn. Beeld → Splitsing centreren herstelt de verticale middellijn. Ctrl+Spatie toont de uitsnede of beide delen achter elkaar. Beeld → Opgeslagen uitsnede herstelt een eerdere keuze.
 4. Kies in Churro OCR de pagina, één kant, de selectie, beide delen of alle pagina’s. Esc stopt de lopende taak. Elk resultaat staat apart in de keuzelijst rechts. Beide delen worden links-rechts of boven-onder verwerkt. De GPU-meter toont het totale kaartgebruik. Ontlaad bij geheugentekort andere modellen.
 
@@ -44,6 +44,14 @@ Het script haalt zo nodig Python 3.13.13 op en installeert Studio en de vastgele
 - Ctrl+S bewaart een JSON-project in Projects of elders. Laat het origineel op zijn plaats. Studio controleert de SHA-256 bij heropenen. Na een onderbreking biedt Studio herstel uit Projects/recovery.json aan.
 - Ctrl+E exporteert het actieve resultaat. TXT en HTML gebruiken de leestekst, XML gebruikt de XML-versie en JSON bevat beide. CSV exporteert één geselecteerde tabel met een extra verificatiekolom. Excel gebruikt puntkomma’s en UTF-8 met BOM. Kies expliciet de oorspronkelijke of gecorrigeerde versie. Bij ongeldige XML blijft de bron beschikbaar. XML-export vereist goedgevormde XML.
 
+## Een pagina aanpassen tijdens het lezen
+
+Open **Beeld → Beeldinstellingen**. Verschuif de regelaars of typ een waarde voor **Helderheid** en **Contrast** (−100 tot +100) of **Scherpte** (0 tot 100). Probeer **Vervaagde inkt**, **Hoog contrast** of **Licht verscherpen** en pas daarna de waarden aan. Begin met weinig verscherping om de papierstructuur niet te benadrukken.
+
+Het **Livevoorbeeld** behoudt je zoomniveau en positie. Schakel **Voor / Na** in en uit om te vergelijken met de pagina bij het openen van het venster. **Origineel** en **Instellingen herstellen** zetten de drie waarden op nul. Rechtzetten en bijsnijden blijven behouden. **Annuleren** verwerpt de wijzigingen.
+
+Het voorbeeld is maximaal 1.500 pixels aan de langste zijde. **Toepassen** berekent het resultaat op volle werkresolutie vanuit de bron met de huidige paginageometrie. Controleer fijne lijnen op 1:1. OCR, segmentatie en PNG-export gebruiken het resultaat. Via Afbeelding kun je de bewerking ongedaan maken en opnieuw uitvoeren. Sla het project op om de instellingen per pagina te bewaren. Open zulke projecten met Studio 0.3.0 of hoger.
+
 ## Een pagina rechtzetten en bijsnijden
 
 Gebruik **Afbeelding** of de werkbalk. Bewerkingen gelden per pagina. De scan en de SHA-256-hash blijven ongewijzigd.
@@ -51,7 +59,7 @@ Gebruik **Afbeelding** of de werkbalk. Bewerkingen gelden per pagina. De scan en
 - **Automatisch rechtzetten** stelt een hoek voor op basis van horizontale en verticale inktpatronen. Controleer het voorbeeld met het hulpraster, vooral bij gebogen pagina’s of vaag handschrift. Pas na **Toepassen** verandert de werkversie.
 - **Handmatig rechtzetten** werkt van −45° tot +45° in stappen van 0,1°. Een positieve hoek draait tegen de klok in. Bij **Rechtzetten met lijn** trek je een lange lijn over een tabelrand of tekstregel. Studio kiest de dichtstbijzijnde horizontale of verticale as. Met **Herstellen** begin je opnieuw. **Annuleren** sluit zonder wijzigingen.
 - **Bijsnijden** opent een aparte viewer. Trek een kader, versleep de binnenkant of gebruik de acht grepen. De donkere buitenrand valt weg. Zoom met het muiswiel en kies **Passend** voor het overzicht. **Randen zoeken** doet een voorstel bij egale zwarte of witte randen. Controleer kanttekeningen vóór **Bijsnijden toepassen**. **Selectie** beperkt alleen het OCR-gebied.
-- Via **Afbeelding** kun je beeldbewerkingen ongedaan maken, opnieuw uitvoeren of de afbeelding herstellen. Sla het project op om de bewerkingen en geschiedenis per pagina te bewaren. **Bewerkte afbeelding exporteren** maakt een nieuw PNG-bestand op volle resolutie, inclusief de actuele helderheid, het contrast en de weergaverotatie.
+- Via **Afbeelding** kun je beeldbewerkingen ongedaan maken, opnieuw uitvoeren of de afbeelding herstellen. Sla het project op om de bewerkingen en geschiedenis per pagina te bewaren. **Bewerkte afbeelding exporteren** maakt een nieuw PNG-bestand op volle resolutie, inclusief de actuele helderheid, het contrast, de scherpte en de weergaverotatie.
 
 Studio berekent gecombineerde rotaties rechtstreeks vanuit de bron en vergroot het canvas. Kadercoördinaten zijn pixelgrenzen op de voorgaande werkversie, in de volgorde links, boven, rechts, onder. Transcripties behouden hun oorspronkelijke beeldversie. Een ⚠ markeert resultaten, koppelingen en opgeslagen regio’s die controle vragen. Na rotatie omvat de rechthoek het gedraaide gebied en volgt de splitsing het omgerekende middelpunt van de lijn. Weggesneden gebieden worden mogelijk pas weer zichtbaar na ongedaan maken. Controleer de ligging vóór nieuwe OCR.
 

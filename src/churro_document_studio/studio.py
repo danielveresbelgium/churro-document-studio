@@ -33,7 +33,7 @@ from PySide6.QtWidgets import (
 from .backend import ROOT, protected
 from .editor import Editor
 from .export import export
-from .projects import PROJECTS, digest, dump, enhance, load_image, now, save
+from .projects import PROJECTS, digest, dump, load_image, now, save
 from .records import readable
 from .settings import BackendPanel
 from .translations import JOB_LABELS, PREF, STATES, Message, StandardButtons, preferred_language, statuses, tr2
@@ -277,7 +277,7 @@ class Studio(ImageTools, Editor, QMainWindow):
             lambda: self.showNormal() if self.isFullScreen() else self.showFullScreen(),
             "F11",
         )
-        action(view, "Helderheid en contrast|Brightness and contrast", self.adjust)
+        action(view, "Beeldinstellingen|Image Adjustments", self.adjust)
         action(view, "Splitsing centreren|Center split", self.center_split)
         action(view, "Uitsnede bekijken|Preview crop", self.preview, "Ctrl+Space", True)
         action(view, "Instellingen|Settings", self.settings)
@@ -524,7 +524,7 @@ class Studio(ImageTools, Editor, QMainWindow):
             + (Path(self.project["source"]).name or tr2("Nieuw|New"))
             + "   ·   "
             + APP
-            + "   0.2.1"
+            + "   0.3.0"
         )
 
     def backup(self):
@@ -881,21 +881,6 @@ class Studio(ImageTools, Editor, QMainWindow):
     def rotate_view(self):
         self.view.angle = (self.view.angle + 90) % 360
         self.view.fit("page")
-
-    def adjust(self):
-        if not self.im:
-            return
-        fields = [QSpinBox(), QSpinBox()]
-        for f, v in zip(fields, [self.light, self.contrast]):
-            f.setRange(1, 250)
-            f.setValue(v)
-        dialog = self.dialog(
-            "Beeld|Image",
-            [("Helderheid %|Brightness %", fields[0]), ("Contrast %", fields[1])],
-        )
-        if dialog.exec():
-            self.light, self.contrast = [f.value() for f in fields]
-            self.view.show_image(enhance(self.im, self.light, self.contrast))
 
     def selection(self):
         if self.im:

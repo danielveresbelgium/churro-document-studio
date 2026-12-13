@@ -6,6 +6,27 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from PySide6.QtCore import QPointF, QRectF
 from PySide6.QtGui import QTransform
 
+from .projects import enhance
+
+
+def spatial_steps(operations):
+    return [op for op in operations if "adjust" not in op]
+
+
+def tone(operations):
+    return next((tuple(op["adjust"]) for op in operations if "adjust" in op), (0, 0, 0))
+
+
+def adjust_pixels(image, values):
+    brightness, contrast, sharpness = values
+    if not (-100 <= brightness <= 100 and -100 <= contrast <= 100 and 0 <= sharpness <= 100):
+        raise ValueError("Invalid image adjustments")
+    image = enhance(image, 100 + brightness, 100 + contrast)
+    if sharpness:
+        # Keep the radius below one pixel and ignore low-amplitude paper grain.
+        image = image.filter(ImageFilter.UnsharpMask(radius=0.85, percent=sharpness, threshold=5))
+    return image
+
 
 def steps(project, page):
     return project.get("images", {}).get(str(page), {}).get("steps", [])
@@ -14,7 +35,7 @@ def steps(project, page):
 def geometry(size, operations):
     w, h = size
     matrix = QTransform()
-    for op in operations:
+    for op in spatial_steps(operations):
         if "crop" in op:
             x, y, right, bottom = op["crop"]
             if not (0 <= x < right <= w and 0 <= y < bottom <= h):
@@ -37,6 +58,11 @@ def geometry(size, operations):
 
 
 def render(source, operations):
+    # Reconstruct geometry once, then apply one absolute set of page adjustments.
+    return adjust_pixels(render_geometry(source, spatial_steps(operations)), tone(operations))
+
+
+def render_geometry(source, operations):
     if not operations:
         return source
     size, matrix = geometry(source.size, operations)

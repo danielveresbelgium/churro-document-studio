@@ -17,8 +17,9 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from .adjustments import Adjustments
 from .backend import protected
-from .imaging import estimate, geometry, project_box, render, split_position, steps
+from .imaging import estimate, geometry, project_box, render, spatial_steps, split_position, steps, tone
 from .projects import enhance
 from .translations import tr2
 from .viewer import Viewer
@@ -408,7 +409,19 @@ class ImageTools:
         finally:
             dlg.deleteLater()
 
-    def apply_image(self, operation):
+    def adjust(self):
+        if not self.im or self.busy:
+            return self.warn(
+                "Open een pagina en wacht tot OCR klaar is.|Open a page and wait for OCR to finish."
+            )
+        dlg = Adjustments(self)
+        try:
+            if dlg.exec() and dlg.output is not None:
+                self.apply_image({"adjust": list(dlg.values())}, dlg.output)
+        finally:
+            dlg.deleteLater()
+
+    def apply_image(self, operation, prepared=None):
         page = self.page.value()
         state = self.project.get("images", {}).get(str(page), {})
         old = self.image_steps()
@@ -437,18 +450,29 @@ class ImageTools:
             new = restore["steps"]
             undo.append(snapshot)
         else:
-            new = [] if operation == "reset" else old + [operation]
+            if operation == "reset":
+                new = []
+            elif "adjust" in operation:
+                new = spatial_steps(old)
+                if any(operation["adjust"]):
+                    new.append(operation)
+            else:
+                new = spatial_steps(old) + [operation]
+                if any(tone(old)):
+                    new.append({"adjust": list(tone(old))})
             if new == old and (v.angle, self.light, self.contrast) == (0, 100, 100):
                 return
             undo.append(snapshot)
             redo.clear()
         try:
-            image = render(self.original, new)
+            image = prepared if prepared is not None else render(self.original, new)
         except ValueError as exc:
             return self.warn(str(exc))
         self.project.setdefault("images", {})[str(page)] = dict(
             steps=new, undo=undo, redo=redo
         )
+        same_geometry = spatial_steps(old) == spatial_steps(new)
+        previous_angle = v.angle
         if restore:
             v.angle, self.light, self.contrast = (
                 restore["angle"],
@@ -462,12 +486,21 @@ class ImageTools:
         else:
             if operation == "reset":
                 v.angle, self.light, self.contrast = 0, 100, 100
-            region = dict(horizontal=v.horizontal, split=v.fraction, image_steps=old)
-            v.fraction = split_position(region, self.original.size, new)
-            v.box = project_box(v.box, self.original.size, old, new)
+            elif "adjust" in operation:
+                self.light = self.contrast = 100
+            if not same_geometry:
+                region = dict(horizontal=v.horizontal, split=v.fraction, image_steps=old)
+                v.fraction = split_position(region, self.original.size, new)
+                v.box = project_box(v.box, self.original.size, old, new)
         self.im = image
-        v.fitmode = "page"
-        v.show_image(enhance(image, self.light, self.contrast))
+        shown = enhance(image, self.light, self.contrast)
+        if same_geometry and previous_angle == v.angle:
+            v.image = shown
+            v.page_item.setPixmap(QPixmap.fromImage(ImageQt(shown)))
+            v.draw()
+        else:
+            v.fitmode = "page"
+            v.show_image(shown)
         for i, r in enumerate(self.project["records"]):
             self.pick.setItemText(i, self.record_label(i, r))
         for i, link in enumerate((self.rec or {}).get("links", [])):

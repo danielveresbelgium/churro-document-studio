@@ -29,6 +29,117 @@ class ImageChecks(unittest.TestCase):
         for y in range(60, 440, 40):
             ImageDraw.Draw(self.im).line((20, y, 630, y), "black", 3)
 
+    def test_live_adjustments(self):
+        from churro_document_studio.adjustments import Adjustments
+        from churro_document_studio.imaging import adjust_pixels
+
+        def settle(dlg):
+            for _ in range(300):
+                QTest.qWait(15)
+                if not dlg.timer.isActive() and not dlg.delay.isActive():
+                    return
+            self.fail("Preview timed out")
+
+        root = Path(HOME.name)
+        path = root / "adjustments.tif"
+        image = Image.new("RGB", (1920, 900), "#d8d8d8")
+        ImageDraw.Draw(image).line((300, 10, 300, 820), "#555555", 3)
+        image.save(path, save_all=True, append_images=[image])
+        original = digest(path)
+        w = Studio()
+        try:
+            w.open_path(str(path))
+            v = w.view
+            v.fitmode = None
+            v.scale(4, 4)
+            v.centerOn(570, 385)
+            v.box = [40, 50, 350, 420]
+            def position():
+                return (v.transform(), v.horizontalScrollBar().value(), v.verticalScrollBar().value())
+
+            start = position()
+            d = Adjustments(w)
+            d.show()
+            d.preset(2)
+            self.assertEqual(d.values(), (-6, 28, 20))
+            d.sliders[0].setValue(-40)
+            d.request_preview()
+            d.fields[0].setValue(-20)
+            settle(d)
+            self.assertEqual(d.sliders[0].value(), -20)
+            self.assertEqual(v.page_item.pixmap().width(), 1500)
+            self.assertEqual(v.page_item.pixmap().toImage().pixelColor(20, 20).red(),
+                             adjust_pixels(d.pixels.small, d.values()).getpixel((20, 20))[0])
+            self.assertEqual(position(), start)
+            d.compare.click()
+            self.assertEqual(v.page_item.pixmap().cacheKey(), d.before.cacheKey())
+            d.compare.click()
+            d.live.click()
+            self.assertEqual(v.page_item.pixmap().width(), 1920)
+            d.live.click()
+            d.reject()
+            self.assertEqual(w.image_steps(), [])
+            self.assertEqual(position(), start)
+
+            d = Adjustments(w)
+            d.show()
+            d.preset(4)
+            d.fields[0].setValue(-10)
+            d.commit()
+            settle(d)
+            self.assertEqual(d.result(), 1)
+            w.apply_image({"adjust": list(d.values())}, d.output)
+            expected = adjust_pixels(image, (-10, 0, 30))
+            self.assertEqual(w.im.tobytes(), expected.tobytes())
+            self.assertNotEqual(expected.tobytes(), adjust_pixels(image, (-10, 0, 0)).tobytes())
+            self.assertEqual(position(), start)
+            self.assertEqual(v.box, [40, 50, 350, 420])
+            w.apply_image({"adjust": [10, 20, 0]})
+            self.assertEqual(w.im.tobytes(), adjust_pixels(image, (10, 20, 0)).tobytes())
+            w.apply_image("undo")
+            self.assertEqual(w.im.tobytes(), expected.tobytes())
+            w.apply_image("redo")
+            d = Adjustments(w)
+            self.assertEqual(d.values(), (10, 20, 0))
+            d.preset(1)
+            d.commit()
+            settle(d)
+            self.assertEqual(d.output.tobytes(), image.tobytes())
+            w.apply_image({"crop": [100, 100, 800, 700]})
+            w.apply_image({"angle": 2})
+            pixels = w.im.tobytes()
+            w.page.setValue(2)
+            self.assertEqual(w.im.tobytes(), image.tobytes())
+            w.page.setValue(1)
+            w.path = str(root / "adjusted.json")
+            w.save_project()
+            w.open_path(w.path)
+            self.assertEqual(w.im.tobytes(), pixels)
+            self.assertEqual(render(image, w.image_steps()).tobytes(), pixels)
+
+            from types import SimpleNamespace
+            from unittest.mock import Mock
+            from churro_document_studio.batch import Batch
+            from churro_document_studio.segments import Planner
+            from churro_document_studio.translations import tr2
+
+            planner = Planner(w, tr2)
+            planner.area.setCurrentIndex(1)
+            self.assertEqual(planner.parts["A"][1].tobytes(), pixels)
+            planner.reject()
+            for page in (1, 2):
+                w.page.setValue(page)
+                job = dict(page=1, kind="page", light=100, contrast=100, rotation=0)
+                batch = SimpleNamespace(w=w, paused=False, active=True, jobs=[job],
+                                        live=Mock(), speed=Mock(), log=Mock(), proc=Mock(), tick=Mock())
+                Batch.send(batch)
+                with batch.tmp as directory, Image.open(Path(directory) / "input.png") as transmitted:
+                    self.assertEqual(transmitted.tobytes(), pixels)
+            self.assertEqual(digest(path), original)
+        finally:
+            w.dirty = False
+            w.close()
+
     def test_angle_and_geometry(self):
         tilted = self.im.rotate(4.5, expand=True, fillcolor="white")
         self.assertAlmostEqual(estimate(tilted)[0], -4.5, delta=0.2)

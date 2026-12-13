@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — 2026-12-13
+
+- Add live brightness, contrast and sharpening with numeric input, editable presets and before/after comparison.
+- Preview in a background worker while retaining zoom, position and selections.
+- Save adjustments per page with undo and redo. Use full-resolution results for OCR, segmentation and export.
+
 ## 0.2.1 — 2026-12-13
 
 - First public GitHub release with updated performance notes.
