@@ -1,6 +1,6 @@
-# Churro Document Studio 0.2.0
+# Churro Document Studio 0.2.1
 
-[English](README.md) · [Versie 0.2.0](docs/release-0.2.0.md)
+[English](README.md) · [Versie 0.2.1](docs/release-0.2.1.md)
 
 Lees een scan en de transcriptie naast elkaar. Verdeel een register in stroken, vergelijk de oorspronkelijke XML met correcties en koppel twijfelachtige lezingen aan het bronbeeld. Studio is een onafhankelijk communityproject voor [Churro OCR](https://github.com/stanford-oval/Churro). Het is geen officieel product van Stanford University of de Churro-ontwikkelaars.
 
@@ -79,7 +79,7 @@ Kies onder Beeld → Instellingen het OCR-profiel. Standard gebruikt de normale 
 
 Getest op Windows 11 met RTX 5060 Ti 16 GB, Python 3.13.13, Churro OCR 0.3.0, PyTorch 2.11.0+cu128, CUDA 12.8 en Transformers 5.27.1. Andere platforms, GPU-architecturen en versies zijn niet geverifieerd.
 
-Op dezelfde zes regels bedroeg de eerdere gemiddelde snelheid 15,98 tegenover 42,09 tokens/s. Studio haalde toen 42,6 tokens/s met live XML en de hoogste gemeten PyTorch-allocatie in de reeks was 7.348 MiB. De [nieuwe metingen](docs/release-0.2.0.md) betreffen dezelfde uitsnede. De XML was bytegelijk. Dit voorspelt geen snelheid of juistheid op andere scans. Lange contexten gebruiken vanaf 4.096 posities weer de reguliere decoder.
+Op dezelfde zes regels bedroeg de eerdere gemiddelde snelheid 15,98 tegenover 42,09 tokens/s. Met CUDA Graphs lag de generatiesnelheid 163,4% hoger en daalde de verwerkingstijd met geladen model van 46,42 naar 18,21 seconden. Het piekgebruik van VRAM bleef vrijwel gelijk. Studio haalde toen 42,6 tokens/s met live XML en de hoogste gemeten PyTorch-allocatie in de reeks was 7.348 MiB. De [nieuwe metingen](docs/release-0.2.0.md) betreffen dezelfde uitsnede. De XML was bytegelijk. Dit voorspelt geen snelheid of juistheid op andere scans. Lange contexten gebruiken vanaf 4.096 posities weer de reguliere decoder.
 
 ## Privacy, licentie en bijdragen
 

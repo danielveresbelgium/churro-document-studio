@@ -1,6 +1,12 @@
-# Churro Document Studio 0.2.0
+# Churro Document Studio 0.2.1
 
-[Nederlands](README-NL.md) · [Release notes](docs/release-0.2.0.md)
+[Nederlands](README-NL.md) · [Release notes](docs/release-0.2.1.md)
+
+Churro Document Studio is a standalone Windows desktop application for transcribing historical documents. Connect a separate, configurable Churro backend to run OCR entirely on your own computer, or open existing transcripts without a GPU.
+
+- **Prepare scans** with non-destructive Deskew and Crop tools, then use automatic segmentation to divide a page into strips.
+- **Verify each row** against the scan, edit tables and save your project. Export reviewed results as CSV or JSON with XML.
+- **Work in English or Dutch.** English is the default. On compatible NVIDIA GPUs, CUDA Graphs accelerates local generation.
 
 Review scans and transcriptions side by side. Split a register into strips, compare original XML with corrected tables, and link uncertain readings to image regions. This independent community project uses [Churro OCR](https://github.com/stanford-oval/Churro). It is not an official product of Stanford University or the Churro developers.
 
@@ -76,7 +82,14 @@ Choose the OCR profile under View → Settings. Standard uses regular generation
 
 Verified on Windows 11 with an RTX 5060 Ti 16 GB, Python 3.13.13, Churro OCR 0.3.0, PyTorch 2.11.0+cu128, CUDA 12.8 and Transformers 5.27.1. Other platforms, GPU architectures and versions are unverified.
 
-On six lines, the earlier benchmark averaged 15.98 versus 42.09 tokens/s. Studio reached 42.6 tokens/s with live XML. Peak PyTorch allocation across the series was 7,348 MiB. The [standalone measurements](docs/release-0.2.0.md) used the same crop and produced byte-identical XML. These figures do not predict speed or accuracy on other scans. Regular decoding resumes at 4,096 positions.
+In a six-line test on an NVIDIA RTX 5060 Ti 16 GB, CUDA Graphs improved generation speed by **163.4%**. These measurements are specific to this sample and hardware, with no general performance guarantee.
+
+| Measurement | Standard BF16 | CUDA Graphs BF16 |
+| --- | ---: | ---: |
+| Generation | 15.98 tokens/s | 42.09 tokens/s |
+| Warm processing time | 46.42 seconds | 18.21 seconds |
+
+Studio reached **42.6 tokens/s** in a practical test with live XML. Transcriptions were byte-identical on the tested sample and peak VRAM use was virtually unchanged. Peak PyTorch allocation across the series was 7,348 MiB. The [standalone measurements](docs/release-0.2.0.md) used the same crop and produced byte-identical XML. These figures do not predict speed or accuracy on other scans. Regular decoding resumes at 4,096 positions.
 
 ## Privacy, licensing and contributions
 

@@ -1,7 +1,8 @@
 # Changelog
 
-## Unreleased
+## 0.2.1 — 2026-12-13
 
+- First public GitHub release with updated performance notes.
 - Add per-page automatic, manual and reference-line deskew, optional grid, interactive crop and border detection.
 - Save non-destructive image history, support undo, redo, reset and export to a new PNG.
 - Use processed pages for OCR and segmentation. Keep original transcript coordinates and flag earlier image versions for review.

@@ -524,7 +524,7 @@ class Studio(ImageTools, Editor, QMainWindow):
             + (Path(self.project["source"]).name or tr2("Nieuw|New"))
             + "   ·   "
             + APP
-            + "   0.2.0"
+            + "   0.2.1"
         )
 
     def backup(self):
