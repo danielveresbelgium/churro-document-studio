@@ -1,0 +1,77 @@
+# Churro Document Studio 0.2.0
+
+[English](README.md) · [Versie 0.2.0](docs/release-0.2.0.md)
+
+Lees een scan en de transcriptie naast elkaar. Verdeel een register in stroken, vergelijk de oorspronkelijke XML met correcties en koppel twijfelachtige lezingen aan het bronbeeld. Studio is een onafhankelijk communityproject voor [Churro OCR](https://github.com/stanford-oval/Churro). Het is geen officieel product van Stanford University of de Churro-ontwikkelaars.
+
+![Tabelcontrole in Studio met een fictieve voorraadlijst](assets/studio.png)
+
+**Controleer AI-transcripties zelf.** Een juist gelezen naam kan in de verkeerde rij staan. Controleer datums, namen en familierelaties op het origineel voordat je gegevens overneemt.
+
+## Installatie op Windows 11
+
+Installeer [uv](https://docs.astral.sh/uv/getting-started/installation/) en open PowerShell in de uitgepakte of gekloonde projectmap. Gebruik een nieuwe map met schrijfrechten.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Install-Studio.ps1
+.\Start-Studio.bat
+```
+
+Het script haalt zo nodig Python 3.13.13 op en installeert Studio en de vastgelegde GUI-pakketten in `.venv`. Laat de bronmap op haar plaats. De opdracht `.venv\Scripts\churro-document-studio.exe` start dezelfde interface. Na verplaatsing installeer je opnieuw in een verse map.
+
+## Churro OCR instellen
+
+1. Installeer voor OCR de [officiële Churro-backend](https://stanford-oval.github.io/Churro/) apart met de Hugging Face-provider en een geschikte CUDA-versie van PyTorch. Zorg zelf voor een lokale kopie van [churro-3B](https://huggingface.co/stanford-oval/churro-3B). Studio downloadt geen gewichten.
+2. Bij de eerste start opent **Beeld → Instellingen**. Automatisch zoeken controleert `CHURRO_HOME`, Churro-mappen in de thuismap en op schijfstations en actieve omgevingen. Controleer de gevonden paden. Kies zo nodig eerst de installatiemap, daarna de vertrouwde `python.exe` waarin Churro is geïnstalleerd.
+3. Kies de HF-cachemap die de submap `hub` bevat. Laat Modelmap leeg voor de [geteste revisie](docs/architecture.md) of selecteer een volledige lokale modelmap met configuratie, processor en gewichten.
+4. Klik op **Verbinding testen** voor versies, GPU en modelcontrole. Klik op OK en kies **Churro OCR → Model laden** om de gewichten echt te laden. Controleer bij problemen het technische log en het vrije videogeheugen. EN wordt na herstart actief.
+5. Zonder backend kun je de instellingen annuleren en lokaal bewerken. Open `examples/inventory.png` en voeg via Ctrl+I `examples/inventory.xml` toe. De screenshots tonen dit synthetische voorbeeld.
+
+![Automatische stroken en voorbeeldweergave](assets/segments.png)
+
+## Documenten vergelijken
+
+1. Open een JPG, PNG, TIFF, WebP of PDF met Ctrl+O of sleep het naar het venster. Navigeer met het paginanummer. Een dubbele scan blijft één beeld. Gebruik Ctrl+I om een bestaande UTF-8 TXT/XML toe te voegen. Open je eerst tekst, kies dan Bestand → Afbeelding koppelen.
+2. Zoom met het wiel, verschuif met de muis en kies Breedte, Pagina of 1:1. De draaiknop roteert 90°. F11 schakelt volledig scherm in. Onder Beeld staan helderheid, contrast en instellingen. Taalwijzigingen gelden vanaf de volgende start.
+3. Kies Selectie en trek een rechthoek. Kies verticaal of horizontaal splitsen en versleep de lijn. Beeld → Splitsing centreren herstelt de verticale middellijn. Ctrl+Spatie toont de uitsnede of beide delen achter elkaar. Beeld → Opgeslagen uitsnede herstelt een eerdere keuze.
+4. Kies in Churro OCR de pagina, één kant, de selectie, beide delen of alle pagina’s. Esc stopt de lopende taak. Elk resultaat staat apart in de keuzelijst rechts. Beide delen worden links-rechts of boven-onder verwerkt. De GPU-meter toont het totale kaartgebruik. Ontlaad bij geheugentekort andere modellen.
+
+## Controleren en opslaan
+
+- Kies op het tabblad Tabel de juiste tabel. Dubbelklik om te wijzigen. Het menu Tabel biedt rij- en kolombewerkingen. Voor verplaatsen klik je eerst op het doel en daarna met Ctrl op de bron. Schrijf herhalingstekens zelf uit. Gebruik [?] en […] als markering. Structurele bewerkingen wissen rijcontroles van de betrokken tabel en maken koppelingen los van hun celnummer. Fragment en regio blijven bewaard.
+- Kies de rijstatus boven de tabel en de documentstatus onder Informatie. Selecteer een beeldgebied en een cel of tekstfragment en klik Koppelen. Kies de koppeling rechtsboven om terug te navigeren. Controleer koppelingen na tekstwijzigingen, vooral bij herhaalde tekst.
+- De bron blijft alleen-lezen. Tabelbewerkingen veranderen de gecorrigeerde XML. Pas handmatige XML-wijzigingen toe met de knop onderaan. Bewerk complexe cellen rechtstreeks in XML. Een handmatig gewijzigde leestekst staat los van de tabel. Via Bewerken kun je deze opnieuw uit XML opbouwen. Ctrl+F zoekt of vervangt, Ctrl+Z en Ctrl+Y werken binnen de actuele bewerking.
+- Ctrl+S bewaart een JSON-project in Projects of elders. Laat het origineel op zijn plaats. Studio controleert de SHA-256 bij heropenen. Na een onderbreking biedt Studio herstel uit Projects/recovery.json aan.
+- Ctrl+E exporteert het actieve resultaat. TXT en HTML gebruiken de leestekst, XML gebruikt de XML-versie en JSON bevat beide. CSV exporteert één geselecteerde tabel met een extra verificatiekolom. Excel gebruikt puntkomma’s en UTF-8 met BOM. Kies expliciet de oorspronkelijke of gecorrigeerde versie. Bij ongeldige XML blijft de bron beschikbaar. XML-export vereist goedgevormde XML.
+
+## Segmenten transcriberen · Ctrl+G
+
+Kies in Churro OCR of op de werkbalk **Segmenten transcriberen**. Kies de volledige scan, links, rechts, een vooraf getekende selectie of beide pagina’s. Stel de boekvouw in met Vouw x. Kies 2–30 stroken per deel, standaard 5. Witruimte zoeken gebruikt lokale verschillen in helderheid. Gelijkmatig geeft vaste hoogtes. Wijzig deze basisinstellingen vóór handmatige correcties, want ze berekenen de grenzen opnieuw.
+
+Controleer links en rechts afzonderlijk in de keuzelijst. Sleep de oranje lijnen tussen regels of stel de ondergrens in pixels in. Klik elk nummer aan voor een voorbeeld. Splits een strook of verwijder een grens. Vink ongewenste stroken uit. Schuine regels en lange halen kunnen een rechte grens kruisen. Alle grenzen gelden op de ongedraaide bron. De rotatie wordt op elke werkkopie toegepast.
+
+Start na controle. Studio verwerkt links van boven naar beneden en vervolgens rechts. Pauzeren werkt vanaf de volgende strook. Esc onderbreekt de actieve OCR. Elk afgerond resultaat gaat direct naar het project en de herstelkopie. Sla op met Ctrl+S. De balk telt afgeronde opdrachten. De tijdschatting start na twee resultaten. XML / Log toont de live generatie en technische meldingen. De tokensnelheid meet de generatie vanaf het eerste token. Het GPU-percentage en kaartgeheugen gelden voor de hele GPU.
+
+Model laden en Model ontladen staan onder Churro OCR. Geladen houden houdt het model ook na de opdracht beschikbaar. Schakel dit uit om het geheugen na de reeks vrij te geven. Bij afsluiten stopt het achtergrondproces.
+
+## Segmentresultaten · Ctrl+Shift+G
+
+Kies de reeks en vink de versies aan die je samen wilt exporteren. Opnieuw voegt een aparte versie toe. Controleer bij herhaling welke versie is aangevinkt. Openen brengt je naar de uitsnede en de bewerkbare transcriptie. Onder Informatie staat de segmentstatus boven de documentstatus.
+
+H-blokken delen exact dezelfde expliciete, unieke kolomkoppen. Tabellen zonder bevestigde structuur blijven afzonderlijke blokken. Bij Kolommen toewijzen combineert hetzelfde doelnummer meerdere bronkolommen in bronvolgorde. Gebruik bijvoorbeeld 2,3 en een letterlijk scheidingsteken om een cel te splitsen. Geef alle tabellen die je samen wilt plaatsen dezelfde doelstructuur. Handmatige M-blokken groeperen op doelbreedte. Controleer de uitlijning zelf. Ongelijke rijbreedtes corrigeer je eerst in de afzonderlijke tabel of XML.
+
+CSV bevat blok, bronnummer, pagina, segment, tabel, rij, verificatie en signalen. JSON + XML bevat ook alle aangevinkte bronuitvoer en correcties. Signalen betreffen onder meer exact gelijke rijen, ontbrekende segmenten en ongelijke regelaantallen in cellen. Volledig weggevallen vermeldingen zijn hiermee niet altijd aantoonbaar. Geen enkele rij wordt automatisch verwijderd.
+
+## Prestaties en grenzen
+
+Kies onder Beeld → Instellingen het OCR-profiel. Standard gebruikt de normale generatie. CUDA Graphs versnelt geschikte stappen met een vaste KV-cache en schakelt bij incompatibiliteit terug naar Standard. Na een afgebroken graph-worker probeert Studio het onvoltooide segment eenmaal opnieuw met Standard. Beide profielen vereisen CUDA, BF16 en minimaal 9 GiB vrij videogeheugen bij het laden.
+
+Getest op Windows 11 met RTX 5060 Ti 16 GB, Python 3.13.13, Churro OCR 0.3.0, PyTorch 2.11.0+cu128, CUDA 12.8 en Transformers 5.27.1. Andere platforms, GPU-architecturen en versies zijn niet geverifieerd.
+
+Op dezelfde zes regels bedroeg de eerdere gemiddelde snelheid 15,98 tegenover 42,09 tokens/s. Studio haalde toen 42,6 tokens/s met live XML en de hoogste gemeten PyTorch-allocatie in de reeks was 7.348 MiB. De [nieuwe metingen](docs/release-0.2.0.md) betreffen dezelfde uitsnede. De XML was bytegelijk. Dit voorspelt geen snelheid of juistheid op andere scans. Lange contexten gebruiken vanaf 4.096 posities weer de reguliere decoder.
+
+## Privacy, licentie en bijdragen
+
+OCR draait lokaal. Installatie vereist doorgaans internet. Instellingen, tijdelijke uitsneden en standaardprojecten staan onder `%LOCALAPPDATA%\ChurroDocumentStudio`. Projecten en JSON-export kunnen bronpaden, persoonsgegevens en originele tekst bevatten. Bewaar reservekopieën buiten Git. Kopieer bij migratie bestaande projecten naar de submap Projects en behoud hun bronbestanden.
+
+Eigen Studio-code valt onder [MIT](LICENSE). Churro-code valt onder Apache 2.0. Voor de gewichten geldt de [Qwen Research License](https://huggingface.co/stanford-oval/churro-3B/blob/main/LICENSE) voor niet-commercieel onderzoek of evaluatie. Vraag voor commercieel gebruik een afzonderlijke licentie aan. Zie [rechten van derden](THIRD_PARTY_NOTICES.md), [bijdragen](CONTRIBUTING.md) en [beveiliging](SECURITY.md).

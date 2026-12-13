@@ -1,0 +1,74 @@
+# Churro Document Studio 0.2.0
+
+[Nederlands](README-NL.md) · [Release notes](docs/release-0.2.0.md)
+
+Review scans and transcriptions side by side. Split a register into strips, compare original XML with corrected tables, and link uncertain readings to image regions. This independent community project uses [Churro OCR](https://github.com/stanford-oval/Churro). It is not an official product of Stanford University or the Churro developers.
+
+![Studio table review with a fictional inventory](assets/studio.png)
+
+**AI transcriptions require human review.** Even a correctly recognized name can appear in the wrong row. Check names, dates and family relationships against the image before using them.
+
+## Install on Windows 11
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/). Extract or clone the project into a fresh writable folder and open PowerShell there.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\Install-Studio.ps1
+.\Start-Studio.bat
+```
+
+The installer obtains Python 3.13.13 if needed and installs Studio with pinned desktop dependencies into `.venv`. Keep the source folder in place. The package entry point is `.venv\Scripts\churro-document-studio.exe`. Reinstall in a clean folder if moving Studio.
+
+## Connect Churro OCR
+
+1. For OCR, follow the [official Churro instructions](https://stanford-oval.github.io/Churro/) in a separate environment with the Hugging Face provider and CUDA-enabled PyTorch. Obtain [churro-3B](https://huggingface.co/stanford-oval/churro-3B) separately. Studio never downloads weights.
+2. First launch opens **Beeld → Instellingen** (View → Settings). Choose EN and restart for English. Detection checks `CHURRO_HOME`, Churro folders in your home and drive roots, and active environments. Verify the proposed paths. If needed, choose the installation directory and then the trusted `python.exe` containing Churro.
+3. Point HF cache to the folder containing `hub`. Leave Model folder empty for the [tested revision](docs/architecture.md) or select a complete local checkpoint directory with configuration, processor and weights.
+4. Click **Test connection** to check versions, GPU and local model files. Accept with OK and select **Churro OCR → Load model** to load weights. If loading fails, check the technical log and free VRAM.
+5. For editing without OCR, cancel setup. Open `examples/inventory.png` and add `examples/inventory.xml` with Ctrl+I. Both screenshots use this synthetic fixture.
+
+![Segment boundaries and preview in the actual planner](assets/segments.png)
+
+## Review a document
+
+1. Open or drop a JPG, PNG, TIFF, WebP or PDF. Use the page control for multipage files. Add an existing UTF-8 XML/TXT transcript with Ctrl+I. For a text-first workflow use File → Attach image.
+2. Zoom with the wheel and drag to pan. Use the rotation button, width, page, 1:1 or F11. View contains brightness, contrast, theme and font controls. Changes affect working copies only.
+3. Choose Select and drag a rectangle, or choose vertical or horizontal split and drag the divider. Center split restores the vertical midpoint. Ctrl+Space previews crops. Use View → Saved region to restore a selection.
+4. Choose an OCR command for a page, side, selection, both parts or all pages. Esc cancels. Each result gets its own entry in the right-hand selector. The GPU meter shows total card usage. Unload other models if memory runs low.
+5. Choose a table and double-click cells. Use Table for row and column tools. To move content, click the destination and Ctrl-click the source. Enter ditto expansions explicitly. Use [?] or […] to flag readings. Structural changes clear checks for that table and detach cell numbers from links while retaining regions and fragments.
+6. Set row verification above the table and document verification and notes under Information. Select an image rectangle and a cell or text fragment, then click Link. Navigate using the link selector. Recheck links after edits, especially repeated phrases.
+7. Table edits update corrected XML. Apply manual XML edits with the button below the editor. Use XML for complex cells. Manually edited reading text becomes independent. Edit → Reset text from XML rebuilds it. Ctrl+F searches or replaces. Ctrl+Z and Ctrl+Y undo and redo in the current editing context.
+8. Save with Ctrl+S to Projects or another folder. Keep source files in place for SHA-256 verification. After interruption Studio offers recovery from Projects/recovery.json.
+9. Ctrl+E exports the current original or corrected record. TXT and HTML use readable text. XML requires well-formed XML. JSON includes both. CSV exports the selected table with verification status. Excel mode uses UTF-8 BOM and semicolons. Invalid model output remains accessible in the original tab.
+
+## Transcribe segments · Ctrl+G
+
+Choose the full scan, either page, a drawn selection or both pages. Adjust Fold x and choose 2–30 strips per part, default 5. Find whitespace uses local contrast. Even spacing gives uniform heights. Set these options first because changes recalculate all boundaries.
+
+Review each side separately. Drag orange guides or enter the bottom edge in pixels. Select a number to preview, split a strip or remove a boundary. Untick segments to omit. Slanted writing or descenders may cross a straight boundary. Coordinates use the unrotated original. Rotation applies to each working copy.
+
+Start after review. Studio processes the left side top to bottom, then the right. Pause takes effect after the current strip. Esc cancels active OCR. Completed results enter the project and recovery file immediately. Save with Ctrl+S. The bar counts completed tasks. ETA starts after two results. XML / Log shows live generation and diagnostics. Token rate starts at the first token. GPU utilisation and memory cover the entire card.
+
+Use Load model and Unload model under Churro OCR. Keep loaded retains the model between batches. Turn this off to release memory after the queue. Closing Studio stops the worker.
+
+## Segment results · Ctrl+Shift+G
+
+Choose a batch and tick versions to include. Retry adds a separate version. Check version choices before export. Open returns to the highlighted area and editable transcript. Information shows segment status above document status.
+
+H blocks require identical explicit unique headers. Unconfirmed tables remain separate. Map columns combines sources in order when they share a destination. Enter e.g. 2,3 and a literal separator to split. Assign the same target layout to each table you want together. Manual M blocks group by target width. Verify alignment. Correct uneven row widths in the individual table or XML first.
+
+CSV includes block, record, page, segment, table, row, verification and review flags. JSON + XML also contains selected raw outputs and corrections. Flags include exact duplicate rows, missing segments and inconsistent line counts across cells. Completely omitted entries may go undetected. Every original row is retained.
+
+## Performance and limits
+
+Choose the OCR profile under View → Settings. Standard uses regular generation. CUDA Graphs uses a static KV cache for eligible steps and falls back to Standard on incompatible configurations. An interrupted graph worker gets one Standard retry for the unfinished job. Both profiles require CUDA, BF16 and at least 9 GiB of free VRAM at load time.
+
+Verified on Windows 11 with an RTX 5060 Ti 16 GB, Python 3.13.13, Churro OCR 0.3.0, PyTorch 2.11.0+cu128, CUDA 12.8 and Transformers 5.27.1. Other platforms, GPU architectures and versions are unverified.
+
+On six lines, the earlier benchmark averaged 15.98 versus 42.09 tokens/s. Studio reached 42.6 tokens/s with live XML. Peak PyTorch allocation across the series was 7,348 MiB. The [standalone measurements](docs/release-0.2.0.md) used the same crop and produced byte-identical XML. These figures do not predict speed or accuracy on other scans. Regular decoding resumes at 4,096 positions.
+
+## Privacy, licensing and contributions
+
+OCR runs locally. Installation normally needs internet access. Settings, temporary crops and default projects live under `%LOCALAPPDATA%\ChurroDocumentStudio`. Projects and JSON exports can contain source paths, personal data and original text. Keep backups outside Git. To migrate, copy existing projects into the Projects subfolder and retain their original source files.
+
+Studio code is [MIT licensed](LICENSE). Churro code is Apache-2.0. Model weights use the [Qwen Research License](https://huggingface.co/stanford-oval/churro-3B/blob/main/LICENSE) for non-commercial research or evaluation. Request a separate license for commercial use. See [third-party notices](THIRD_PARTY_NOTICES.md), [contribution guidelines](CONTRIBUTING.md) and [security](SECURITY.md).

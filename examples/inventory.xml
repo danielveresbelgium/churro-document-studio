@@ -1,0 +1,15 @@
+<Table>
+<TableRow><TableCell><Line>Lot</Line></TableCell><TableCell><Line>Material</Line></TableCell><TableCell><Line>Colour</Line></TableCell><TableCell><Line>Units</Line></TableCell></TableRow>
+<TableRow><TableCell><Line>01</Line></TableCell><TableCell><Line>Card</Line></TableCell><TableCell><Line>Ochre</Line></TableCell><TableCell><Line>14</Line></TableCell></TableRow>
+<TableRow><TableCell><Line>02</Line></TableCell><TableCell><Line>Ink</Line></TableCell><TableCell><Line>Blue</Line></TableCell><TableCell><Line>18</Line></TableCell></TableRow>
+<TableRow><TableCell><Line>03</Line></TableCell><TableCell><Line>Paper</Line></TableCell><TableCell><Line>Ivory</Line></TableCell><TableCell><Line>22</Line></TableCell></TableRow>
+<TableRow><TableCell><Line>04</Line></TableCell><TableCell><Line>Ink</Line></TableCell><TableCell><Line>Sepia</Line></TableCell><TableCell><Line>26</Line></TableCell></TableRow>
+<TableRow><TableCell><Line>05</Line></TableCell><TableCell><Line>Linen</Line></TableCell><TableCell><Line>White</Line></TableCell><TableCell><Line>30</Line></TableCell></TableRow>
+<TableRow><TableCell><Line>06</Line></TableCell><TableCell><Line>Board</Line></TableCell><TableCell><Line>Sand</Line></TableCell><TableCell><Line>34</Line></TableCell></TableRow>
+<TableRow><TableCell><Line>07</Line></TableCell><TableCell><Line>Card</Line></TableCell><TableCell><Line>Olive</Line></TableCell><TableCell><Line>38</Line></TableCell></TableRow>
+<TableRow><TableCell><Line>08</Line></TableCell><TableCell><Line>Paper</Line></TableCell><TableCell><Line>Mint</Line></TableCell><TableCell><Line>42</Line></TableCell></TableRow>
+<TableRow><TableCell><Line>09</Line></TableCell><TableCell><Line>Ink</Line></TableCell><TableCell><Line>Black</Line></TableCell><TableCell><Line>46</Line></TableCell></TableRow>
+<TableRow><TableCell><Line>10</Line></TableCell><TableCell><Line>Silk</Line></TableCell><TableCell><Line>Gold</Line></TableCell><TableCell><Line>50</Line></TableCell></TableRow>
+<TableRow><TableCell><Line>11</Line></TableCell><TableCell><Line>Card</Line></TableCell><TableCell><Line>Rust</Line></TableCell><TableCell><Line>54</Line></TableCell></TableRow>
+<TableRow><TableCell><Line>12</Line></TableCell><TableCell><Line>Board</Line></TableCell><TableCell><Line>Grey</Line></TableCell><TableCell><Line>58</Line></TableCell></TableRow>
+</Table>
