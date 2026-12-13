@@ -41,6 +41,17 @@ The installer obtains Python 3.13.13 if needed and installs Studio with pinned d
 8. Save with Ctrl+S to Projects or another folder. Keep source files in place for SHA-256 verification. After interruption Studio offers recovery from Projects/recovery.json.
 9. Ctrl+E exports the current original or corrected record. TXT and HTML use readable text. XML requires well-formed XML. JSON includes both. CSV exports the selected table with verification status. Excel mode uses UTF-8 BOM and semicolons. Invalid model output remains accessible in the original tab.
 
+## Straighten and crop a page
+
+Use **Image** or the toolbar. Work on one page at a time. The scan and its SHA-256 stay unchanged.
+
+- **Auto Deskew** suggests an angle from horizontal and vertical ink patterns. Check the preview and grid, especially on curved pages or faint handwriting. No suggestion is applied until you click **Apply**.
+- **Manual Deskew** adjusts the angle in 0.1° increments from −45° to +45°. Positive angles turn counterclockwise. **Straighten by Line** uses the nearest horizontal or vertical axis. Trace a long rule or baseline. Use **Reset** to start over or **Cancel** to discard.
+- **Crop** opens a separate viewer. Drag a rectangle, move it from inside or resize it with eight handles. The shaded margins will be excluded. Zoom with the wheel and use **Fit** to return. **Detect borders** suggests a box for uniform black or white borders. Check for marginal notes before **Apply Crop**. **Select** still limits OCR without changing the page.
+- Use **Undo Image Edit**, **Redo Image Edit** and **Reset Image** in the Image menu. Save the project to keep page edits and their history. **Export Processed Image** writes a new full-resolution PNG, including current brightness, contrast and view rotation.
+
+Studio resamples from the source once for combined rotations and expands the canvas. Crops use pixel edges on the preceding working image, in left, top, right, bottom order. Existing transcripts retain their original image version. A ⚠ marks results, links and saved regions to review. After rotation, rectangles are enclosing boxes and split positions follow the transformed midpoint. Cropped-out areas may not be visible until you undo the crop. Check the geometry before repeating OCR.
+
 ## Transcribe segments · Ctrl+G
 
 Choose the full scan, either page, a drawn selection or both pages. Adjust Fold x and choose 2–30 strips per part, default 5. Find whitespace uses local contrast. Even spacing gives uniform heights. Set these options first because changes recalculate all boundaries.

@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 
 from .translations import JOB_LABELS, Message
 from .backend import ROOT, command, current
+from .imaging import project_box, render
 from .projects import digest, enhance, load_image, now
 
 
@@ -193,18 +194,22 @@ class Batch:
         w = self.w
         self.job = self.jobs.pop(0).copy()
         j = self.job
-        im = (
-            w.im
-            if w.page.value() == j["page"]
-            else load_image(w.project["source"], j["page"] - 1)[0]
-        )
+        j["image_steps"] = w.image_steps(j["page"])
+        if w.page.value() == j["page"]:
+            source, im = w.original, w.im
+        else:
+            source = load_image(w.project["source"], j["page"] - 1)[0]
+            im = render(source, j["image_steps"])
         j["box"] = j.get("box") or [0, 0, *im.size]
         j["source"] = w.project["source"]
         j["overlaps"] = []
         for i, r in enumerate(w.project["records"]):
             if r["page"] != j["page"] or not r.get("box"):
                 continue
-            a, b = j["box"], r["box"]
+            a = j["box"]
+            b = project_box(r["box"], source.size, r.get("image_steps", []), j["image_steps"])
+            if not b:
+                continue
             area = max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(
                 0, min(a[3], b[3]) - max(a[1], b[1])
             )

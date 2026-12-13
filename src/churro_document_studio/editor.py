@@ -349,6 +349,7 @@ class Editor:
             return self.warn("Selecteer beeld en tekst.|Select image and text.")
         data = dict(
             box=self.view.box.copy(),
+            image_steps=self.image_steps(),
             page=self.page.value(),
             tab=self.tabs.currentIndex(),
         )
@@ -366,9 +367,10 @@ class Editor:
         self.mark("link")
 
     def highlight(self, l):
-        self.view.box = l["box"]
+        self.view.box = self.mapped_box(l)
         self.view.draw()
-        self.view.centerOn(self.view.rectitem)
+        if self.view.box:
+            self.view.centerOn(self.view.rectitem)
 
     def goto_link(self, n):
         l = self.rec["links"][n]

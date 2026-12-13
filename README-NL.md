@@ -44,6 +44,17 @@ Het script haalt zo nodig Python 3.13.13 op en installeert Studio en de vastgele
 - Ctrl+S bewaart een JSON-project in Projects of elders. Laat het origineel op zijn plaats. Studio controleert de SHA-256 bij heropenen. Na een onderbreking biedt Studio herstel uit Projects/recovery.json aan.
 - Ctrl+E exporteert het actieve resultaat. TXT en HTML gebruiken de leestekst, XML gebruikt de XML-versie en JSON bevat beide. CSV exporteert één geselecteerde tabel met een extra verificatiekolom. Excel gebruikt puntkomma’s en UTF-8 met BOM. Kies expliciet de oorspronkelijke of gecorrigeerde versie. Bij ongeldige XML blijft de bron beschikbaar. XML-export vereist goedgevormde XML.
 
+## Een pagina rechtzetten en bijsnijden
+
+Gebruik **Afbeelding** of de werkbalk. Bewerkingen gelden per pagina. De scan en de SHA-256-hash blijven ongewijzigd.
+
+- **Automatisch rechtzetten** stelt een hoek voor op basis van horizontale en verticale inktpatronen. Controleer het voorbeeld met het hulpraster, vooral bij gebogen pagina’s of vaag handschrift. Pas na **Toepassen** verandert de werkversie.
+- **Handmatig rechtzetten** werkt van −45° tot +45° in stappen van 0,1°. Een positieve hoek draait tegen de klok in. Bij **Rechtzetten met lijn** trek je een lange lijn over een tabelrand of tekstregel. Studio kiest de dichtstbijzijnde horizontale of verticale as. Met **Herstellen** begin je opnieuw. **Annuleren** sluit zonder wijzigingen.
+- **Bijsnijden** opent een aparte viewer. Trek een kader, versleep de binnenkant of gebruik de acht grepen. De donkere buitenrand valt weg. Zoom met het muiswiel en kies **Passend** voor het overzicht. **Randen zoeken** doet een voorstel bij egale zwarte of witte randen. Controleer kanttekeningen vóór **Bijsnijden toepassen**. **Selectie** beperkt alleen het OCR-gebied.
+- Via **Afbeelding** kun je beeldbewerkingen ongedaan maken, opnieuw uitvoeren of de afbeelding herstellen. Sla het project op om de bewerkingen en geschiedenis per pagina te bewaren. **Bewerkte afbeelding exporteren** maakt een nieuw PNG-bestand op volle resolutie, inclusief de actuele helderheid, het contrast en de weergaverotatie.
+
+Studio berekent gecombineerde rotaties rechtstreeks vanuit de bron en vergroot het canvas. Kadercoördinaten zijn pixelgrenzen op de voorgaande werkversie, in de volgorde links, boven, rechts, onder. Transcripties behouden hun oorspronkelijke beeldversie. Een ⚠ markeert resultaten, koppelingen en opgeslagen regio’s die controle vragen. Na rotatie omvat de rechthoek het gedraaide gebied en volgt de splitsing het omgerekende middelpunt van de lijn. Weggesneden gebieden worden mogelijk pas weer zichtbaar na ongedaan maken. Controleer de ligging vóór nieuwe OCR.
+
 ## Segmenten transcriberen · Ctrl+G
 
 Kies in Churro OCR of op de werkbalk **Segmenten transcriberen**. Kies de volledige scan, links, rechts, een vooraf getekende selectie of beide pagina’s. Stel de boekvouw in met Vouw x. Kies 2–30 stroken per deel, standaard 5. Witruimte zoeken gebruikt lokale verschillen in helderheid. Gelijkmatig geeft vaste hoogtes. Wijzig deze basisinstellingen vóór handmatige correcties, want ze berekenen de grenzen opnieuw.

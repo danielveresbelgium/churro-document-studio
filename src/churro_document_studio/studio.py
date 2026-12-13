@@ -38,6 +38,8 @@ from .records import readable
 from .settings import BackendPanel
 from .translations import JOB_LABELS, PREF, STATES, Message, StandardButtons, preferred_language, statuses, tr2
 from .viewer import Viewer
+from .image_tools import ImageTools
+from .imaging import render, split_position
 
 APP = "Churro Document Studio"
 TOOL_LABELS = ("Verschuiven|Pan", "Selectie|Select", "Verticaal splitsen|Vertical split",
@@ -87,7 +89,7 @@ def error(kind, value, tb):
 sys.excepthook = error
 
 
-class Studio(Editor, QMainWindow):
+class Studio(ImageTools, Editor, QMainWindow):
     def __init__(self):
         super().__init__()
         self.standard_buttons = StandardButtons(self)
@@ -251,6 +253,7 @@ class Studio(Editor, QMainWindow):
         action(
             edit, "Leestekst uit XML herstellen|Reset text from XML", self.reset_text
         )
+        self.image_menu(menu, action)
         table = menu("Tabel|Table")
         for op, label in [
             ("r+", "Rij invoegen|Insert row"),
@@ -413,6 +416,8 @@ class Studio(Editor, QMainWindow):
         with QSignalBlocker(self.pick):
             for i, record in enumerate(self.project["records"]):
                 self.pick.setItemText(i, self.record_label(i, record))
+        for i, link in enumerate((self.rec or {}).get("links", [])):
+            self.links.setItemText(i, str(i+1)+" · "+link["fragment"][:24]+self.review(link))
         with QSignalBlocker(self.tables):
             for i in range(self.tables.count()):
                 _, _, suffix = self.tables.itemText(i).partition(" ")
@@ -719,13 +724,14 @@ class Studio(Editor, QMainWindow):
         self.display(None)
 
     def display(self, image):
-        self.im = image
+        self.original = image
+        self.im = render(image, self.image_steps()) if image else None
         self.view.box = None
         self.view.angle = 0
         self.view.fitmode = "page"
         self.view.fraction = 0.5
         self.light = self.contrast = 100
-        self.view.show_image(image)
+        self.view.show_image(self.im)
 
     def navigate(self, n):
         if self.lock:
@@ -742,11 +748,10 @@ class Studio(Editor, QMainWindow):
         self.refresh(len(self.project["records"]) - 1)
         self.mark("import / OCR")
 
-    @staticmethod
-    def record_label(index, record):
+    def record_label(self, index, record):
         kind = record.get("kind")
         description = tr2(JOB_LABELS[kind]) if kind in JOB_LABELS else kind or Path(record["source"]).name
-        return f"{index + 1} · p.{record['page']} · {description}"
+        return f"{index + 1} · p.{record['page']} · {description}" + self.review(record)
 
     def refresh(self, index=None):
         self.lock = True
@@ -775,7 +780,7 @@ class Studio(Editor, QMainWindow):
             self.project["page"] = self.page.value() - 1
             self.display(load_image(self.project["source"], self.page.value() - 1)[0])
             self.lock = False
-        self.view.box = self.rec.get("box") if self.rec else None
+        self.view.box = self.mapped_box(self.rec)
         self.view.draw()
         self.load_record()
 
@@ -793,7 +798,7 @@ class Studio(Editor, QMainWindow):
         self.links.clear()
         self.links.addItems(
             [
-                str(i + 1) + " · " + l["fragment"][:24]
+                str(i + 1) + " · " + l["fragment"][:24] + self.review(l)
                 for i, l in enumerate(r.get("links", []))
             ]
         )
@@ -835,6 +840,7 @@ class Studio(Editor, QMainWindow):
             return self.warn("Geen regio op deze pagina.|No region on this page.")
         labels = [
             f"{i + 1} · {r['box'] or ''} / {r['split']:.1%}"
+            + self.review(r)
             for i, r in enumerate(options)
         ]
         item, ok = QInputDialog.getItem(
@@ -842,8 +848,8 @@ class Studio(Editor, QMainWindow):
         )
         if ok:
             region = options[labels.index(item)]
-            self.view.box = region["box"]
-            self.view.fraction = region["split"]
+            self.view.box = self.mapped_box(region)
+            self.view.fraction = split_position(region, self.original.size, self.image_steps())
             self.tools.setCurrentIndex(3 if region["horizontal"] else 2)
             self.view.draw()
 
@@ -897,6 +903,7 @@ class Studio(Editor, QMainWindow):
                 dict(
                     page=self.page.value(),
                     box=self.view.box,
+                    image_steps=self.image_steps(),
                     split=self.view.fraction,
                     horizontal=self.view.horizontal,
                 )
@@ -915,7 +922,7 @@ class Studio(Editor, QMainWindow):
             bottom=[0, y, w, h],
             page=[0, 0, w, h],
             crop=v.box,
-            again=self.rec and self.rec["box"],
+            again=self.mapped_box(self.rec),
         )
         keys = (
             (["top", "bottom"] if v.horizontal else ["left", "right"])
@@ -1000,7 +1007,7 @@ class Studio(Editor, QMainWindow):
         self.batch.begin(jobs)
 
     def repeat_job(self, r):
-        return {
+        job = {
             key: r[key]
             for key in (
                 "page",
@@ -1015,6 +1022,11 @@ class Studio(Editor, QMainWindow):
                 "total",
             )
         }
+
+        job["box"] = self.mapped_box(r)
+        if not job["box"]:
+            raise ValueError(tr2("Buiten de uitsnede|Outside the crop"))
+        return job
 
     def check_segment(self, n):
         if self.rec:

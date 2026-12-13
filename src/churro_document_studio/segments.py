@@ -408,6 +408,7 @@ def compile_rows(records, tr):
                     flags=flags,
                     values=values,
                     box=r["box"],
+                    image_steps=r.get("image_steps", []),
                     verification=r["rows"].get(f"{t - 1}:{i - 1}", "unverified"),
                 )
             )
@@ -577,7 +578,7 @@ class Results(QDialog):
                 f"#{number}  {r['kind']}  · {r['seconds']:.1f} s  "
                 + ["○", "◐", "✓", "?", "×"][r.get("verification", 0)]
             )
-            item = QListWidgetItem(label)
+            item = QListWidgetItem(label + self.w.review(r))
             item.setCheckState(Qt.Checked if r.get("included", True) else Qt.Unchecked)
             self.list.addItem(item)
         self.list.blockSignals(False)

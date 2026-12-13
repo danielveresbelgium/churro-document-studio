@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add per-page automatic, manual and reference-line deskew, optional grid, interactive crop and border detection.
+- Save non-destructive image history, support undo, redo, reset and export to a new PNG.
+- Use processed pages for OCR and segmentation. Keep original transcript coordinates and flag earlier image versions for review.
+
 - Default to English in Studio and first-run settings while respecting saved language choices.
 - Show a crosshair in selection mode. Outside OCR, Escape cancels an unfinished rectangle and restores panning.
 

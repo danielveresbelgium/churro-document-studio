@@ -22,6 +22,7 @@ def export(record, fmt, original, idx, status):
                 source=record["source"],
                 page=record["page"],
                 box=record["box"],
+                image_steps=record.get("image_steps", []),
                 xml=xml,
                 text=txt,
                 status=status,
