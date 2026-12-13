@@ -22,7 +22,7 @@ The installer obtains Python 3.13.13 if needed and installs Studio with pinned d
 ## Connect Churro OCR
 
 1. For OCR, follow the [official Churro instructions](https://stanford-oval.github.io/Churro/) in a separate environment with the Hugging Face provider and CUDA-enabled PyTorch. Obtain [churro-3B](https://huggingface.co/stanford-oval/churro-3B) separately. Studio never downloads weights.
-2. First launch opens **Beeld → Instellingen** (View → Settings). Choose EN and restart for English. Detection checks `CHURRO_HOME`, Churro folders in your home and drive roots, and active environments. Verify the proposed paths. If needed, choose the installation directory and then the trusted `python.exe` containing Churro.
+2. First launch opens **View → Settings** in English unless a preference is saved. Choose NL for Dutch. Changes apply immediately. Detection checks `CHURRO_HOME`, Churro folders in your home and drive roots, and active environments. Verify the proposed paths. If needed, choose the installation directory and then the trusted `python.exe` containing Churro.
 3. Point HF cache to the folder containing `hub`. Leave Model folder empty for the [tested revision](docs/architecture.md) or select a complete local checkpoint directory with configuration, processor and weights.
 4. Click **Test connection** to check versions, GPU and local model files. Accept with OK and select **Churro OCR → Load model** to load weights. If loading fails, check the technical log and free VRAM.
 5. For editing without OCR, cancel setup. Open `examples/inventory.png` and add `examples/inventory.xml` with Ctrl+I. Both screenshots use this synthetic fixture.
@@ -33,7 +33,7 @@ The installer obtains Python 3.13.13 if needed and installs Studio with pinned d
 
 1. Open or drop a JPG, PNG, TIFF, WebP or PDF. Use the page control for multipage files. Add an existing UTF-8 XML/TXT transcript with Ctrl+I. For a text-first workflow use File → Attach image.
 2. Zoom with the wheel and drag to pan. Use the rotation button, width, page, 1:1 or F11. View contains brightness, contrast, theme and font controls. Changes affect working copies only.
-3. Choose Select and drag a rectangle, or choose vertical or horizontal split and drag the divider. Center split restores the vertical midpoint. Ctrl+Space previews crops. Use View → Saved region to restore a selection.
+3. Choose Select and drag a rectangle with the crosshair (Esc outside OCR cancels the drag and returns to Pan), or choose vertical or horizontal split and drag the divider. Center split restores the vertical midpoint. Ctrl+Space previews crops. Use View → Saved region to restore a selection.
 4. Choose an OCR command for a page, side, selection, both parts or all pages. Esc cancels. Each result gets its own entry in the right-hand selector. The GPU meter shows total card usage. Unload other models if memory runs low.
 5. Choose a table and double-click cells. Use Table for row and column tools. To move content, click the destination and Ctrl-click the source. Enter ditto expansions explicitly. Use [?] or […] to flag readings. Structural changes clear checks for that table and detach cell numbers from links while retaining regions and fragments.
 6. Set row verification above the table and document verification and notes under Information. Select an image rectangle and a cell or text fragment, then click Link. Navigate using the link selector. Recheck links after edits, especially repeated phrases.

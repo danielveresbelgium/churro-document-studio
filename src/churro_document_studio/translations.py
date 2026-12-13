@@ -4,9 +4,13 @@ from PySide6.QtWidgets import QLabel
 from .backend import PREF
 
 
+def preferred_language():
+    return PREF.value("language", "EN")
+
+
 def tr2(label):
     parts = label.split("|")
-    return parts[-1] if PREF.value("language", "NL") == "EN" else parts[0]
+    return parts[-1] if preferred_language() == "EN" else parts[0]
 
 
 STATES = ["unverified", "partial", "verified", "uncertain", "illegible"]
@@ -68,5 +72,5 @@ class StandardButtons(QTranslator):
         if context in ("QPlatformTheme", "QDialogButtonBox", "QMessageBox"):
             key = source.replace("&", "")
             if key in self.labels:
-                return self.labels[key] if PREF.value("language", "NL") == "NL" else source
+                return self.labels[key] if preferred_language() == "NL" else source
         return None

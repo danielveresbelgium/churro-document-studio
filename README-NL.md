@@ -22,9 +22,9 @@ Het script haalt zo nodig Python 3.13.13 op en installeert Studio en de vastgele
 ## Churro OCR instellen
 
 1. Installeer voor OCR de [officiële Churro-backend](https://stanford-oval.github.io/Churro/) apart met de Hugging Face-provider en een geschikte CUDA-versie van PyTorch. Zorg zelf voor een lokale kopie van [churro-3B](https://huggingface.co/stanford-oval/churro-3B). Studio downloadt geen gewichten.
-2. Bij de eerste start opent **Beeld → Instellingen**. Automatisch zoeken controleert `CHURRO_HOME`, Churro-mappen in de thuismap en op schijfstations en actieve omgevingen. Controleer de gevonden paden. Kies zo nodig eerst de installatiemap, daarna de vertrouwde `python.exe` waarin Churro is geïnstalleerd.
+2. Zonder opgeslagen taalvoorkeur start Studio in het Engels. Kies bij de eerste start in **View → Settings** voor NL. De taal verandert direct. Studio onthoudt je keuze. Automatisch zoeken controleert `CHURRO_HOME`, Churro-mappen in de thuismap en op schijfstations en actieve omgevingen. Controleer de gevonden paden. Kies zo nodig eerst de installatiemap, daarna de vertrouwde `python.exe` waarin Churro is geïnstalleerd.
 3. Kies de HF-cachemap die de submap `hub` bevat. Laat Modelmap leeg voor de [geteste revisie](docs/architecture.md) of selecteer een volledige lokale modelmap met configuratie, processor en gewichten.
-4. Klik op **Verbinding testen** voor versies, GPU en modelcontrole. Klik op OK en kies **Churro OCR → Model laden** om de gewichten echt te laden. Controleer bij problemen het technische log en het vrije videogeheugen. EN wordt na herstart actief.
+4. Klik op **Verbinding testen** voor versies, GPU en modelcontrole. Klik op OK en kies **Churro OCR → Model laden** om de gewichten echt te laden. Controleer bij problemen het technische log en het vrije videogeheugen.
 5. Zonder backend kun je de instellingen annuleren en lokaal bewerken. Open `examples/inventory.png` en voeg via Ctrl+I `examples/inventory.xml` toe. De screenshots tonen dit synthetische voorbeeld.
 
 ![Automatische stroken en voorbeeldweergave](assets/segments.png)
@@ -33,7 +33,7 @@ Het script haalt zo nodig Python 3.13.13 op en installeert Studio en de vastgele
 
 1. Open een JPG, PNG, TIFF, WebP of PDF met Ctrl+O of sleep het naar het venster. Navigeer met het paginanummer. Een dubbele scan blijft één beeld. Gebruik Ctrl+I om een bestaande UTF-8 TXT/XML toe te voegen. Open je eerst tekst, kies dan Bestand → Afbeelding koppelen.
 2. Zoom met het wiel, verschuif met de muis en kies Breedte, Pagina of 1:1. De draaiknop roteert 90°. F11 schakelt volledig scherm in. Onder Beeld staan helderheid, contrast en instellingen. Taalwijzigingen gelden vanaf de volgende start.
-3. Kies Selectie en trek een rechthoek. Kies verticaal of horizontaal splitsen en versleep de lijn. Beeld → Splitsing centreren herstelt de verticale middellijn. Ctrl+Spatie toont de uitsnede of beide delen achter elkaar. Beeld → Opgeslagen uitsnede herstelt een eerdere keuze.
+3. Kies Selectie en trek met de kruiscursor een rechthoek. Buiten OCR annuleert Esc het tekenen en activeert het de handcursor. Kies verticaal of horizontaal splitsen en versleep de lijn. Beeld → Splitsing centreren herstelt de verticale middellijn. Ctrl+Spatie toont de uitsnede of beide delen achter elkaar. Beeld → Opgeslagen uitsnede herstelt een eerdere keuze.
 4. Kies in Churro OCR de pagina, één kant, de selectie, beide delen of alle pagina’s. Esc stopt de lopende taak. Elk resultaat staat apart in de keuzelijst rechts. Beide delen worden links-rechts of boven-onder verwerkt. De GPU-meter toont het totale kaartgebruik. Ontlaad bij geheugentekort andere modellen.
 
 ## Controleren en opslaan

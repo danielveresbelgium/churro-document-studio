@@ -36,7 +36,7 @@ from .export import export
 from .projects import PROJECTS, digest, dump, enhance, load_image, now, save
 from .records import readable
 from .settings import BackendPanel
-from .translations import JOB_LABELS, PREF, STATES, Message, StandardButtons, statuses, tr2
+from .translations import JOB_LABELS, PREF, STATES, Message, StandardButtons, preferred_language, statuses, tr2
 from .viewer import Viewer
 
 APP = "Churro Document Studio"
@@ -433,7 +433,7 @@ class Studio(Editor, QMainWindow):
         profile.setEnabled(not self.busy)
         profile.setMinimumContentsLength(21)
         lang = combo(["NL", "EN"])
-        lang.setCurrentText(PREF.value("language", "NL"))
+        lang.setCurrentText(preferred_language())
         theme = combo([tr2("Donker|Dark"), tr2("Licht|Light")])
         theme.setCurrentIndex(int(PREF.value("theme", "Dark") == "Light"))
         font = QSpinBox()
@@ -456,7 +456,7 @@ class Studio(Editor, QMainWindow):
             language = lang.currentText()
             color = ("Dark", "Light")[theme.currentIndex()]
             size = font.value()
-            changed = language != PREF.value("language", "NL")
+            changed = language != preferred_language()
             restyle = color != PREF.value("theme", "Dark") or size != int(PREF.value("font", 10))
             if not self.busy and (backend_changed or chosen != self.profile):
                 self.batch.unload()
@@ -854,6 +854,13 @@ class Studio(Editor, QMainWindow):
             notes=self.notes.toPlainText(), status=self.status.currentIndex()
         )
         self.mark()
+
+    def keyPressEvent(self, event):
+        if event.key() == Qt.Key_Escape and self.view.mode == "select":
+            self.tools.setCurrentIndex(0)
+            event.accept()
+            return
+        super().keyPressEvent(event)
 
     def tool(self, n):
         self.view.horizontal = n == 3

@@ -51,10 +51,18 @@ class Viewer(QGraphicsView):
             self.divider.setLine(w * self.fraction, 0, w * self.fraction, h)
 
     def tool(self, mode):
+        if self.anchor is not None:
+            if self.mode == "select":
+                self.box = self.previous_box
+            self.anchor = None
         self.mode = mode
         self.setDragMode(
             self.DragMode.ScrollHandDrag if mode == "pan" else self.DragMode.NoDrag
         )
+        if mode == "select":
+            self.viewport().setCursor(Qt.CursorShape.CrossCursor)
+        elif mode != "pan":
+            self.viewport().unsetCursor()
         self.draw()
 
     def fit(self, mode=None):
@@ -93,6 +101,7 @@ class Viewer(QGraphicsView):
 
     def mousePressEvent(self, e):
         if self.image and self.mode != "pan":
+            self.previous_box = self.box
             self.anchor = self.point(e)
             self.mouseMoveEvent(e)
         else:

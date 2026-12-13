@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Default to English in Studio and first-run settings while respecting saved language choices.
+- Show a crosshair in selection mode. Outside OCR, Escape cancels an unfinished rectangle and restores panning.
+
 - Fix deleted settings fields and keep form dialogs alive while their values are read.
 - Stop an in-progress connection check before its settings controls are released.
 - Switch Dutch and English immediately without resetting the document, edits or OCR worker.

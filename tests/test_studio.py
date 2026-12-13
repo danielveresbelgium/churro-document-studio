@@ -45,6 +45,59 @@ class Checks(unittest.TestCase):
         self.assertEqual(target.read_text(), "A,B")
         self.assertFalse(Studio.target(w, SAMPLE, "blocked"))
 
+    def test_first_start_and_selection(self):
+        from PIL import Image
+        from PySide6.QtCore import QPointF, Qt, QTimer
+        from PySide6.QtTest import QTest
+        from PySide6.QtWidgets import QApplication, QComboBox
+
+        app = QApplication.instance() or QApplication(["studio", "-platform", "offscreen"])
+        backend.PREF.clear()
+        window = Studio()
+        window.show()
+        try:
+            seen = []
+
+            def inspect_settings():
+                dialog = app.activeModalWidget()
+                seen.append(dialog.windowTitle())
+                seen.extend(c.currentText() for c in dialog.findChildren(QComboBox)
+                            if c.itemText(0) == "NL")
+                dialog.reject()
+
+            QTimer.singleShot(0, inspect_settings)
+            window.settings()
+            self.assertEqual(seen, ["Settings", "EN"])
+            self.assertEqual(window.menuBar().actions()[0].text(), "File")
+            view = window.view
+            view.show_image(Image.new("RGB", (200, 160)))
+            port = view.viewport()
+            for zoom in (0.5, 1, 2):
+                view.resetTransform()
+                view.scale(zoom, zoom)
+                window.tools.setCurrentIndex(1)
+                start = view.mapFromScene(QPointF(40, 40))
+                end = view.mapFromScene(QPointF(120, 100))
+                self.assertEqual(port.cursor().shape(), Qt.CrossCursor)
+                QTest.mousePress(port, Qt.LeftButton, pos=start)
+                QTest.mouseMove(port, end)
+                self.assertEqual(port.cursor().shape(), Qt.CrossCursor)
+                QTest.mouseRelease(port, Qt.LeftButton, pos=end)
+                self.assertEqual(view.box, [40, 40, 120, 100])
+                QTest.mousePress(port, Qt.LeftButton, pos=end)
+                QTest.keyClick(view, Qt.Key_Escape)
+                QTest.mouseRelease(port, Qt.LeftButton, pos=end)
+                self.assertEqual(view.box, [40, 40, 120, 100])
+                self.assertEqual(port.cursor().shape(), Qt.OpenHandCursor)
+                self.assertEqual(window.tools.currentIndex(), 0)
+            window.tools.setCurrentIndex(1)
+            window.tools.setCurrentIndex(2)
+            self.assertNotEqual(port.cursor().shape(), Qt.CrossCursor)
+        finally:
+            window.dirty = False
+            window.close()
+            backend.PREF.clear()
+
     def test_language_switch_preserves_live_document(self):
         from copy import deepcopy
         from unittest.mock import patch
