@@ -1,12 +1,22 @@
-# Churro Document Studio 0.3.0
+# Churro Document Studio 0.4.0
 
-[English](README.md) · [Versie 0.3.0](docs/release-0.3.0.md)
+[English](README.md) · [Versie 0.4.0](docs/release-0.4.0.md)
 
 Lees een scan en de transcriptie naast elkaar. Verdeel een register in stroken, vergelijk de oorspronkelijke XML met correcties en koppel twijfelachtige lezingen aan het bronbeeld. Studio is een onafhankelijk communityproject voor [Churro OCR](https://github.com/stanford-oval/Churro). Het is geen officieel product van Stanford University of de Churro-ontwikkelaars.
 
 ![Tabelcontrole in Studio met een fictieve voorraadlijst](assets/studio.png)
 
 **Controleer AI-transcripties zelf.** Een juist gelezen naam kan in de verkeerde rij staan. Controleer datums, namen en familierelaties op het origineel voordat je gegevens overneemt.
+
+## Documentrestauratie
+
+**Documentrestauratie gebeurt volledig lokaal op de CPU, zonder generatieve AI.** De filters reconstrueren geen ontbrekende letters.
+
+Open een scan of pagina en kies **Documentrestauratie → Openen / opnieuw bewerken**. De originele pagina staat links. Kies een profiel, bekijk de maskers en vergelijk met de schuiflijn. Kies **Gebied selecteren** om alleen binnen een rechthoek te werken. Met **Beschermen** behoud je de bronpixels. **Als vlek markeren** kan ook inkt verwijderen. Controleer twijfelgevallen en fijne letters op hoge vergroting.
+
+**Gebruiken voor OCR** accepteert de getoonde bewerking voor deze pagina. **Terug zonder wijzigingen** behoudt de vorige toestand. In het menu kun je wisselen tussen origineel en restauratie, opnieuw bewerken, verwerpen of apart exporteren. Kies een nieuwe PNG- of TIFF-naam. Laat JSON aangevinkt voor de herkomstgegevens. [Uitgebreide bediening en technische grenzen](docs/restauratie.md).
+
+De titel vermeldt de actieve OCR-bron. Bestaande uitsneden, beeldcorrecties en rotatie blijven afzonderlijk gelden voor beide versies. Controleer de selectie of segmenten en start OCR zoals gewoonlijk. De statusbalk toont de bron van de geselecteerde transcriptie. Een waarschuwing betekent dat de actieve versie afwijkt. Een nieuwe OCR-opdracht voegt een transcriptie toe. Bewaar het project en het bronbestand samen. Gebruik versie 0.4.0 of hoger voor restauratieprojecten.
 
 ## Installatie op Windows 11
 
@@ -16,6 +26,8 @@ Installeer [uv](https://docs.astral.sh/uv/getting-started/installation/) en open
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Install-Studio.ps1
 .\Start-Studio.bat
 ```
+
+Sluit Studio bij een update en voer het installatiescript uit vanuit de nieuwe bronmap. Het installeert ook NumPy 2.5.5 en opencv-python-headless 5.1.0.95 voor restauratie. De aparte OCR-omgeving blijft ongewijzigd.
 
 Het script haalt zo nodig Python 3.13.13 op en installeert Studio en de vastgelegde GUI-pakketten in `.venv`. Laat de bronmap op haar plaats. De opdracht `.venv\Scripts\churro-document-studio.exe` start dezelfde interface. Na verplaatsing installeer je opnieuw in een verse map.
 
@@ -69,7 +81,7 @@ Kies in Churro OCR of op de werkbalk **Segmenten transcriberen**. Kies de volled
 
 Controleer links en rechts afzonderlijk in de keuzelijst. Sleep de oranje lijnen tussen regels of stel de ondergrens in pixels in. Klik elk nummer aan voor een voorbeeld. Splits een strook of verwijder een grens. Vink ongewenste stroken uit. Schuine regels en lange halen kunnen een rechte grens kruisen. Alle grenzen gelden op de ongedraaide bron. De rotatie wordt op elke werkkopie toegepast.
 
-Start na controle. Studio verwerkt links van boven naar beneden en vervolgens rechts. Pauzeren werkt vanaf de volgende strook. Esc onderbreekt de actieve OCR. Elk afgerond resultaat gaat direct naar het project en de herstelkopie. Sla op met Ctrl+S. De balk telt afgeronde opdrachten. De tijdschatting start na twee resultaten. XML / Log toont de live generatie en technische meldingen. De tokensnelheid meet de generatie vanaf het eerste token. Het GPU-percentage en kaartgeheugen gelden voor de hele GPU.
+Start na controle. Studio verwerkt links van boven naar beneden en vervolgens rechts. Pauzeren werkt vanaf de volgende strook. Esc onderbreekt de actieve OCR. Elk afgerond resultaat gaat direct naar het project en de herstelkopie. Sla op met Ctrl+S. Bij één opdracht beweegt de balk omdat het uiteindelijke aantal tokens onbekend is. Bij meerdere segmenten toont hij het aandeel voltooide segmenten. Alleen een geslaagde opdracht bereikt 100%. Hervatten gaat verder met het volgende segment. De tijdschatting start na twee resultaten. XML / Log toont de live generatie en technische meldingen. De tokensnelheid meet de generatie vanaf het eerste token. Het GPU-percentage en kaartgeheugen gelden voor de hele GPU.
 
 Model laden en Model ontladen staan onder Churro OCR. Geladen houden houdt het model ook na de opdracht beschikbaar. Schakel dit uit om het geheugen na de reeks vrij te geven. Bij afsluiten stopt het achtergrondproces.
 
@@ -83,11 +95,13 @@ CSV bevat blok, bronnummer, pagina, segment, tabel, rij, verificatie en signalen
 
 ## Prestaties en grenzen
 
+Op één testpagina van 2.016 × 1.792 pixels steeg de OCR-generatiesnelheid met geladen model van **15,65 naar 30,45 tokens per seconde (+94,6%)** op een NVIDIA RTX 5060 Ti met 16 GB VRAM. De CUDA Graphs-grens ging van 4.096 naar 8.192 contextposities. De XML bleef bytegelijk. De meting telt vanaf het eerste token. Het resultaat hangt af van document, hardware en software en is geen gegarandeerde winst.
+
 Kies onder Beeld → Instellingen het OCR-profiel. Standard gebruikt de normale generatie. CUDA Graphs versnelt geschikte stappen met een vaste KV-cache en schakelt bij incompatibiliteit terug naar Standard. Na een afgebroken graph-worker probeert Studio het onvoltooide segment eenmaal opnieuw met Standard. Beide profielen vereisen CUDA, BF16 en minimaal 9 GiB vrij videogeheugen bij het laden.
 
 Getest op Windows 11 met RTX 5060 Ti 16 GB, Python 3.13.13, Churro OCR 0.3.0, PyTorch 2.11.0+cu128, CUDA 12.8 en Transformers 5.27.1. Andere platforms, GPU-architecturen en versies zijn niet geverifieerd.
 
-Op dezelfde zes regels bedroeg de eerdere gemiddelde snelheid 15,98 tegenover 42,09 tokens/s. Met CUDA Graphs lag de generatiesnelheid 163,4% hoger en daalde de verwerkingstijd met geladen model van 46,42 naar 18,21 seconden. Het piekgebruik van VRAM bleef vrijwel gelijk. Studio haalde toen 42,6 tokens/s met live XML en de hoogste gemeten PyTorch-allocatie in de reeks was 7.348 MiB. De [nieuwe metingen](docs/release-0.2.0.md) betreffen dezelfde uitsnede. De XML was bytegelijk. Dit voorspelt geen snelheid of juistheid op andere scans. Lange contexten gebruiken vanaf 4.096 posities weer de reguliere decoder.
+Op dezelfde zes regels bedroeg de eerdere gemiddelde snelheid 15,98 tegenover 42,09 tokens/s. Met CUDA Graphs lag de generatiesnelheid 163,4% hoger en daalde de verwerkingstijd met geladen model van 46,42 naar 18,21 seconden. Het piekgebruik van VRAM bleef vrijwel gelijk. Studio haalde toen 42,6 tokens/s met live XML en de hoogste gemeten PyTorch-allocatie in de reeks was 7.348 MiB. De [nieuwe metingen](docs/release-0.2.0.md) betreffen dezelfde uitsnede. De XML was bytegelijk. Dit voorspelt geen snelheid of juistheid op andere scans. Lange contexten gebruiken vanaf 8.192 posities weer de reguliere decoder.
 
 ## Privacy, licentie en bijdragen
 

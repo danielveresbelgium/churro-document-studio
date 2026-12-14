@@ -370,7 +370,8 @@ class ImageTools:
         )
 
     def review(self, item):
-        if item.get("image_steps", []) != self.image_steps(item["page"]):
+        if (item.get("image_steps", []) != self.image_steps(item["page"])
+                or item.get("restoration") != self.active_recipe(item["page"])):
             return tr2(
                 " ⚠ Andere beeldversie · controleren| ⚠ Different image version · review"
             )

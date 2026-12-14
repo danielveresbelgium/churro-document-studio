@@ -5,12 +5,15 @@ from functools import wraps
 import torch
 from transformers import StaticCache
 
+# Include full-page visual prompts. Cache allocation still grows in 1024-position blocks.
+GRAPH_LIMIT = 8192
+
 
 def accelerate(model, original, kwargs):
     # Keep Transformers in control of visual processing, decoding and stopping.
     # Larger prompts follow the original path to avoid excess cache allocations.
     ids = kwargs.get("input_ids")
-    if ids is None or ids.shape[0] != 1 or ids.shape[1] >= 4096:
+    if ids is None or ids.shape[0] != 1 or ids.shape[1] >= GRAPH_LIMIT:
         return original(**kwargs)
     lm = model.model.language_model
     forward = lm.forward
@@ -32,7 +35,7 @@ def accelerate(model, original, kwargs):
         ):
             return forward(*args, **inputs)
         size = cache.get_seq_length()
-        if size >= 4096:
+        if size >= GRAPH_LIMIT:
             return forward(**inputs)
         if runner is None or size >= runner.limit:
             runner = Decoder(forward, model.config, inputs, size)

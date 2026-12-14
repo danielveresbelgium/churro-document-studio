@@ -349,6 +349,7 @@ class Editor:
             return self.warn("Selecteer beeld en tekst.|Select image and text.")
         data = dict(
             box=self.view.box.copy(),
+            restoration=self.active_recipe(self.page.value()),
             image_steps=self.image_steps(),
             page=self.page.value(),
             tab=self.tabs.currentIndex(),

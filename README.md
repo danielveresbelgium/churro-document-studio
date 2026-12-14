@@ -1,6 +1,6 @@
-# Churro Document Studio 0.3.0
+# Churro Document Studio 0.4.0
 
-[Nederlands](README-NL.md) · [Release notes](docs/release-0.3.0.md)
+[Nederlands](README-NL.md) · [Release notes](docs/release-0.4.0.md)
 
 Churro Document Studio is a standalone Windows desktop application for transcribing historical documents. Connect a separate, configurable Churro backend to run OCR entirely on your own computer, or open existing transcripts without a GPU.
 
@@ -14,6 +14,16 @@ Review scans and transcriptions side by side. Split a register into strips, comp
 
 **AI transcriptions require human review.** Even a correctly recognized name can appear in the wrong row. Check names, dates and family relationships against the image before using them.
 
+## Document Restoration
+
+**Restoration runs entirely locally on the CPU without generative AI.** It uses conventional image processing and does not invent missing letters.
+
+Open a page and choose **Document Restoration → Open / edit again**. Compare the source and processed page side by side or drag the wipe divider in Pan mode. Wheel to zoom, right-drag to pan. Inspect text and uncertain areas with the masks. **Protect** preserves source pixels. **Mark stain** overrides protection and may erase ink. **Select area** limits processing to a rectangle. Undo, redo or reset edits before accepting. If cancelled, choose Process to resume.
+
+Choose **Use for OCR** to accept the result for this page. Cancel edits leaves the previous version intact. The menu switches between original and restored images and lets you discard, edit or export separately to a new PNG or TIFF with optional provenance JSON. The title shows the active OCR source. Existing page adjustments, crop and rotation apply after restoration. Select a region or segments and start OCR as usual. The status bar identifies the selected transcript and warns about a different image version. OCR appends a record. Save the project with its original source and use Studio 0.4.0 or later.
+
+Processing is local at full page resolution, in 8-bit RGB with white transparency, or 300 dpi for PDF pages. Large pages require additional RAM. Settings and brush strokes are replayed when reopening the project and the pixel hash is checked. No missing text is reconstructed. Check uncertain readings against the original.
+
 ## Install on Windows 11
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/). Extract or clone the project into a fresh writable folder and open PowerShell there.
@@ -22,6 +32,8 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/). Extract o
 powershell -NoProfile -ExecutionPolicy Bypass -File .\Install-Studio.ps1
 .\Start-Studio.bat
 ```
+
+For an upgrade, close Studio and run the installer from the new source folder. It includes NumPy 2.5.5 and opencv-python-headless 5.1.0.95 for restoration. The separate OCR environment stays unchanged.
 
 The installer obtains Python 3.13.13 if needed and installs Studio with pinned desktop dependencies into `.venv`. Keep the source folder in place. The package entry point is `.venv\Scripts\churro-document-studio.exe`. Reinstall in a clean folder if moving Studio.
 
@@ -72,7 +84,7 @@ Choose the full scan, either page, a drawn selection or both pages. Adjust Fold 
 
 Review each side separately. Drag orange guides or enter the bottom edge in pixels. Select a number to preview, split a strip or remove a boundary. Untick segments to omit. Slanted writing or descenders may cross a straight boundary. Coordinates use the unrotated original. Rotation applies to each working copy.
 
-Start after review. Studio processes the left side top to bottom, then the right. Pause takes effect after the current strip. Esc cancels active OCR. Completed results enter the project and recovery file immediately. Save with Ctrl+S. The bar counts completed tasks. ETA starts after two results. XML / Log shows live generation and diagnostics. Token rate starts at the first token. GPU utilisation and memory cover the entire card.
+Start after review. Studio processes the left side top to bottom, then the right. Pause takes effect after the current strip. Esc cancels active OCR. Completed results enter the project and recovery file immediately. Save with Ctrl+S. For a single task, the bar animates because the final token count is unknown. For a queue it shows the fraction of completed tasks. Only successful completion shows 100%. Resume continues with the next queued task. ETA starts after two results. XML / Log shows live generation and diagnostics. Token rate starts at the first token. GPU utilisation and memory cover the entire card.
 
 Use Load model and Unload model under Churro OCR. Keep loaded retains the model between batches. Turn this off to release memory after the queue. Closing Studio stops the worker.
 
@@ -86,6 +98,8 @@ CSV includes block, record, page, segment, table, row, verification and review f
 
 ## Performance and limits
 
+On one 2,016 × 1,792 test page with a loaded model, increasing the CUDA Graphs limit from 4,096 to 8,192 context positions improved generation from **15.65 to 30.45 tokens/s (+94.6%)** on an NVIDIA RTX 5060 Ti with 16 GB VRAM. The XML was byte-identical. This measures decoding after the first token. Results depend on the document, hardware and software.
+
 Choose the OCR profile under View → Settings. Standard uses regular generation. CUDA Graphs uses a static KV cache for eligible steps and falls back to Standard on incompatible configurations. An interrupted graph worker gets one Standard retry for the unfinished job. Both profiles require CUDA, BF16 and at least 9 GiB of free VRAM at load time.
 
 Verified on Windows 11 with an RTX 5060 Ti 16 GB, Python 3.13.13, Churro OCR 0.3.0, PyTorch 2.11.0+cu128, CUDA 12.8 and Transformers 5.27.1. Other platforms, GPU architectures and versions are unverified.
@@ -97,7 +111,7 @@ In a six-line test on an NVIDIA RTX 5060 Ti 16 GB, CUDA Graphs improved generati
 | Generation | 15.98 tokens/s | 42.09 tokens/s |
 | Warm processing time | 46.42 seconds | 18.21 seconds |
 
-Studio reached **42.6 tokens/s** in a practical test with live XML. Transcriptions were byte-identical on the tested sample and peak VRAM use was virtually unchanged. Peak PyTorch allocation across the series was 7,348 MiB. The [standalone measurements](docs/release-0.2.0.md) used the same crop and produced byte-identical XML. These figures do not predict speed or accuracy on other scans. Regular decoding resumes at 4,096 positions.
+Studio reached **42.6 tokens/s** in a practical test with live XML. Transcriptions were byte-identical on the tested sample and peak VRAM use was virtually unchanged. Peak PyTorch allocation across the series was 7,348 MiB. The [standalone measurements](docs/release-0.2.0.md) used the same crop and produced byte-identical XML. These figures do not predict speed or accuracy on other scans. Regular decoding resumes at 8,192 positions.
 
 ## Privacy, licensing and contributions
 

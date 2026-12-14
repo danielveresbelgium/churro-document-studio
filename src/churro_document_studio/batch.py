@@ -135,7 +135,7 @@ class Batch:
             self.jobs.insert(0, self.job)
             self.segment_start = None
             self.retry = True
-            self.paused = False
+            self.update_bar()
             self.load()
             return
         self.retry = False
@@ -174,8 +174,8 @@ class Batch:
         self.active = w.busy = True
         self.pause.setEnabled(True)
         w.stop.setEnabled(True)
-        self.bar.setRange(0, len(jobs))
-        self.bar.setValue(0)
+        self.total = len(jobs)
+        self.update_bar()
         self.speed.clear()
         self.live.clear()
         self.tick()
@@ -183,10 +183,18 @@ class Batch:
             try:
                 self.send()
             except Exception:
-                self.cancel()
+                self.interrupt()
                 raise
         else:
             self.load()
+
+    def update_bar(self):
+        # A token count has no reliable denominator. Let Qt animate a single
+        # active job, and count only committed results for a queue.
+        waiting = self.paused and self.segment_start is None
+        busy = self.active and self.total == 1 and not waiting
+        self.bar.setRange(0, 0 if busy else self.total)
+        self.bar.setValue(len(self.times))
 
     def send(self):
         if self.paused or not self.active:
@@ -194,11 +202,13 @@ class Batch:
         w = self.w
         self.job = self.jobs.pop(0).copy()
         j = self.job
+        j["restoration"] = w.active_recipe(j["page"])
         j["image_steps"] = w.image_steps(j["page"])
         if w.page.value() == j["page"]:
             source, im = w.original, w.im
         else:
             source = load_image(w.project["source"], j["page"] - 1)[0]
+            source = w.active_source(source, j["page"])
             im = render(source, j["image_steps"])
         j["box"] = j.get("box") or [0, 0, *im.size]
         j["source"] = w.project["source"]
@@ -252,8 +262,6 @@ class Batch:
                 elif self.active and "raw" in event:
                     self.tmp.cleanup()
                     self.segment_start = None
-                    self.times.append(event["seconds"])
-                    self.bar.setValue(len(self.times))
                     self.log.appendPlainText(
                         f"{self.job['kind']} · {event['seconds']} s · {event['peakMiB']} MiB"
                     )
@@ -263,22 +271,34 @@ class Batch:
                         JOB_LABELS.get(kind, kind), f" · {event['seconds']:.2f} s"
                     )
                     self.w.backup()
+                    self.times.append(event["seconds"])
                     if not self.jobs:
                         self.finish("Voltooid|Complete")
                     else:
-                        self.send()
+                        self.update_bar()
+                        if self.paused:
+                            self.tick()
+                        else:
+                            self.send()
         except Exception as exc:
             self.log.appendPlainText(str(exc))
-            self.cancel()
+            self.interrupt()
             self.w.warn(str(exc))
 
     def toggle(self):
+        if not self.active:
+            return
         self.paused = not self.paused
+        self.update_bar()
         self.pause.setText(
             self.tr("Hervatten|Resume") if self.paused else self.tr("Pauzeren|Pause")
         )
         if not self.paused and not self.segment_start and self.ready:
-            self.send()
+            try:
+                self.send()
+            except Exception:
+                self.interrupt()
+                raise
         self.tick()
 
     def tick(self):
@@ -305,24 +325,32 @@ class Batch:
             if estimate > 1:
                 eta = f" · ETA ≈ {estimate:.0f} s"
         self.state.setText(
-            f"{phase}   ·   {len(self.times)}/{self.bar.maximum()}   ·   {elapsed:.0f} s{eta}"
+            f"{phase}   ·   {len(self.times)}/{self.total}   ·   {elapsed:.0f} s{eta}"
         )
 
     def finish(self, msg):
         self.active = self.w.busy = False
+        self.paused = False
+        self.update_bar()
         self.pause.setEnabled(False)
         self.pause.setText(self.tr("Pauzeren|Pause"))
         self.w.stop.setEnabled(False)
         self.duration = round(time.monotonic() - self.started, 2)
         self.state.message(
-            msg, f" · {len(self.times)}/{self.bar.maximum()} · {self.duration} s"
+            msg, f" · {len(self.times)}/{self.total} · {self.duration} s"
         )
         if hasattr(self, "tmp"):
             self.tmp.cleanup()
         if not self.keep.isChecked() and self.proc:
             self.unload()
 
-    def cancel(self):
+    def interrupt(self, message="Onderbroken|Interrupted"):
+        # Mark inactive before kill/wait can deliver a buffered final result.
+        running = self.active
+        self.active = False
         self.unload()
-        if self.active:
-            self.finish("Geannuleerd|Cancelled")
+        if running:
+            self.finish(message)
+
+    def cancel(self):
+        self.interrupt("Geannuleerd|Cancelled")

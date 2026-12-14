@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 — 2026-12-14
+
+- Integrate local, non-generative document restoration with selective stain removal, text protection, profiles, brush masks, linked zoom and before/after comparison.
+- Accept a restored page directly for OCR or return to the original. Save page settings, export derivatives and flag transcripts made from a different image version.
+- Extend CUDA Graphs to 8,192 context positions while keeping full-resolution input and BF16.
+- Animate single-job OCR progress and show completed segments for queues. Reserve 100% for successful completion.
+
+On one 2,016 × 1,792 test page with a loaded model, increasing the CUDA Graphs limit from 4,096 to 8,192 context positions improved generation from **15.65 to 30.45 tokens/s (+94.6%)** on an NVIDIA RTX 5060 Ti with 16 GB VRAM. The XML was byte-identical. This measures decoding after the first token. Results depend on the document, hardware and software.
+
 ## 0.3.0 — 2026-12-13
 
 - Add live brightness, contrast and sharpening with numeric input, editable presets and before/after comparison.

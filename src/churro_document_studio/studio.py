@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
 from .backend import ROOT, protected
 from .editor import Editor
 from .export import export
+from .restore_tools import RestorationTools
 from .projects import PROJECTS, digest, dump, load_image, now, save
 from .records import readable
 from .settings import BackendPanel
@@ -89,7 +90,7 @@ def error(kind, value, tb):
 sys.excepthook = error
 
 
-class Studio(ImageTools, Editor, QMainWindow):
+class Studio(RestorationTools, ImageTools, Editor, QMainWindow):
     def __init__(self):
         super().__init__()
         self.standard_buttons = StandardButtons(self)
@@ -254,6 +255,7 @@ class Studio(ImageTools, Editor, QMainWindow):
             edit, "Leestekst uit XML herstellen|Reset text from XML", self.reset_text
         )
         self.image_menu(menu, action)
+        self.restoration_menu(menu, action)
         table = menu("Tabel|Table")
         for op, label in [
             ("r+", "Rij invoegen|Insert row"),
@@ -337,6 +339,8 @@ class Studio(ImageTools, Editor, QMainWindow):
         self.stop = action(ocr, "Annuleren|Cancel", self.cancel, "Esc", True)
         self.stop.setEnabled(False)
         self.progress = Message()
+        self.version_notice = QLabel()
+        self.statusBar().addWidget(self.version_notice)
         self.statusBar().addWidget(self.progress, 1)
         self.gpu = QLabel("HF · churro-3B · CUDA")
         self.statusBar().addPermanentWidget(self.gpu)
@@ -518,13 +522,22 @@ class Studio(ImageTools, Editor, QMainWindow):
         self.timer.start(600)
         self.title()
 
+    def show_version(self):
+        record = self.rec
+        self.version_notice.setText(
+            tr2("Transcriptie|Transcript") + self.version_label(record) + self.review(record)
+            if record else ""
+        )
+
     def title(self):
+        self.show_version()
         self.setWindowTitle(
             ("* " if self.dirty else "")
             + (Path(self.project["source"]).name or tr2("Nieuw|New"))
             + "   ·   "
             + APP
-            + "   0.3.0"
+            + "   0.4.0"
+            + self.active_label()
         )
 
     def backup(self):
@@ -724,6 +737,14 @@ class Studio(ImageTools, Editor, QMainWindow):
         self.display(None)
 
     def display(self, image):
+        self.source_frame = image
+        if image:
+            try:
+                image = self.active_source(image, self.page.value())
+            except Exception as exc:
+                self.entry(self.page.value())["active"] = False
+                self.warn(tr2("Restauratie niet geladen. Origineel actief.|Restoration unavailable. Original active.") + "\n" + str(exc))
+                self.mark()
         self.original = image
         self.im = render(image, self.image_steps()) if image else None
         self.view.box = None
@@ -751,7 +772,7 @@ class Studio(ImageTools, Editor, QMainWindow):
     def record_label(self, index, record):
         kind = record.get("kind")
         description = tr2(JOB_LABELS[kind]) if kind in JOB_LABELS else kind or Path(record["source"]).name
-        return f"{index + 1} · p.{record['page']} · {description}" + self.review(record)
+        return f"{index + 1} · p.{record['page']} · {description}" + self.version_label(record) + self.review(record)
 
     def refresh(self, index=None):
         self.lock = True
@@ -780,9 +801,11 @@ class Studio(ImageTools, Editor, QMainWindow):
             self.project["page"] = self.page.value() - 1
             self.display(load_image(self.project["source"], self.page.value() - 1)[0])
             self.lock = False
+            self.title()
         self.view.box = self.mapped_box(self.rec)
         self.view.draw()
         self.load_record()
+        self.show_version()
 
     def load_record(self):
         self.lock = True
@@ -888,6 +911,7 @@ class Studio(ImageTools, Editor, QMainWindow):
                 dict(
                     page=self.page.value(),
                     box=self.view.box,
+                    restoration=self.active_recipe(self.page.value()),
                     image_steps=self.image_steps(),
                     split=self.view.fraction,
                     horizontal=self.view.horizontal,
