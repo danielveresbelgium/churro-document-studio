@@ -1,0 +1,29 @@
+name: Windows release package
+on:
+  release:
+    types: [published]
+permissions:
+  contents: write
+jobs:
+  package:
+    if: github.event.release.prerelease == false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Package tagged sources with the updater
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -eu
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          test -s update.bat
+          test -s scripts/update.py
+          file="Churro-Document-Studio-${TAG#v}-Windows.zip"
+          if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -Fxq "$file"; then
+            exit 0
+          fi
+          git archive --format=zip --prefix=Churro-Document-Studio/ -o "$file" HEAD
+          gh release upload "$TAG" "$file"

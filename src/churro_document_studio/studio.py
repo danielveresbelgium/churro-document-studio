@@ -536,7 +536,7 @@ class Studio(RestorationTools, ImageTools, Editor, QMainWindow):
             + (Path(self.project["source"]).name or tr2("Nieuw|New"))
             + "   ·   "
             + APP
-            + "   0.4.0"
+            + "   0.4.1"
             + self.active_label()
         )
 

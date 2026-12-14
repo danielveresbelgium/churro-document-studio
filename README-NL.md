@@ -1,6 +1,6 @@
-# Churro Document Studio 0.4.0
+# Churro Document Studio 0.4.1
 
-[English](README.md) · [Versie 0.4.0](docs/release-0.4.0.md)
+[English](README.md) · [Versie 0.4.1](docs/release-0.4.1.md)
 
 Lees een scan en de transcriptie naast elkaar. Verdeel een register in stroken, vergelijk de oorspronkelijke XML met correcties en koppel twijfelachtige lezingen aan het bronbeeld. Studio is een onafhankelijk communityproject voor [Churro OCR](https://github.com/stanford-oval/Churro). Het is geen officieel product van Stanford University of de Churro-ontwikkelaars.
 
@@ -27,9 +27,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Install-Studio.ps1
 .\Start-Studio.bat
 ```
 
-Sluit Studio bij een update en voer het installatiescript uit vanuit de nieuwe bronmap. Het installeert ook NumPy 2.5.5 en opencv-python-headless 5.1.0.95 voor restauratie. De aparte OCR-omgeving blijft ongewijzigd.
-
 Het script haalt zo nodig Python 3.13.13 op en installeert Studio en de vastgelegde GUI-pakketten in `.venv`. Laat de bronmap op haar plaats. De opdracht `.venv\Scripts\churro-document-studio.exe` start dezelfde interface. Na verplaatsing installeer je opnieuw in een verse map.
+
+## Churro Document Studio bijwerken
+
+Dubbelklik op **update.bat** in de installatiemap. Het venster toont de geïnstalleerde versie, de nieuwste stabiele versie en bij een update de beschikbare release notes. Bevestig met **J** of **Y**. Druk op Enter om af te zien van de update. Sluit Studio als daarom wordt gevraagd. Laat het venster open tot het resultaat verschijnt.
+
+**Vanaf 0.4.0 of ouder** download je eenmalig de officiële [Windows-zip](https://github.com/danielveresbelgium/churro-document-studio/releases/latest). Kopieer alleen `update.bat` en `scripts/update.py` naar dezelfde plaatsen in je bestaande installatie. Start daarna **update.bat**. Gebruik voor een eerste installatie de opdrachten hierboven.
+
+De updater gebruikt de geïnstalleerde Python 3.13 en uv. Internet en schrijfrechten in de installatiemap volstaan. Git, een GitHub-account en administratorrechten zijn niet nodig. Het script controleert de SHA-256 van het Windows-pakket en bewaart de te wijzigen programmabestanden en pakketgegevens in `.studio-backups`. Lokale wijzigingen aan programmabestanden kunnen worden vervangen. Als afhankelijkheden veranderen, krijgen ook de pakketten en scripts van de desktopomgeving een back-up. Bij een installatie- of controlefout volgt automatisch herstel. Onderbreek de installatie niet en zet de computer niet uit tijdens deze stap.
+
+Projecten, instellingen, modellen, de modelcache en de aparte Churro-omgeving blijven behouden. De updater verstuurt geen documenten, instellingen of lokale paden naar GitHub. Probeer het later opnieuw bij een tijdelijke aanvraaglimiet of als het pakket of de controlesom nog ontbreekt.
 
 ## Churro OCR instellen
 

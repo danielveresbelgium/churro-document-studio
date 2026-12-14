@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1 — 2026-12-14
+
+- Add a double-click Windows updater for stable GitHub releases with explicit confirmation, SHA-256 verification, staging, backup and rollback.
+- Include the updater in the Windows release ZIP and document one-time setup for older installations.
+- Keep the existing OCR and restoration engines, model settings and acceleration unchanged.
+
 ## 0.4.0 — 2026-12-14
 
 - Integrate local, non-generative document restoration with selective stain removal, text protection, profiles, brush masks, linked zoom and before/after comparison.

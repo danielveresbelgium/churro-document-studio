@@ -1,6 +1,6 @@
-# Churro Document Studio 0.4.0
+# Churro Document Studio 0.4.1
 
-[Nederlands](README-NL.md) · [Release notes](docs/release-0.4.0.md)
+[Nederlands](README-NL.md) · [Release notes](docs/release-0.4.1.md)
 
 Churro Document Studio is a standalone Windows desktop application for transcribing historical documents. Connect a separate, configurable Churro backend to run OCR entirely on your own computer, or open existing transcripts without a GPU.
 
@@ -33,9 +33,17 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\Install-Studio.ps1
 .\Start-Studio.bat
 ```
 
-For an upgrade, close Studio and run the installer from the new source folder. It includes NumPy 2.5.5 and opencv-python-headless 5.1.0.95 for restoration. The separate OCR environment stays unchanged.
-
 The installer obtains Python 3.13.13 if needed and installs Studio with pinned desktop dependencies into `.venv`. Keep the source folder in place. The package entry point is `.venv\Scripts\churro-document-studio.exe`. Reinstall in a clean folder if moving Studio.
+
+## Updating Churro Document Studio
+
+Double-click **update.bat** in your installation folder. It shows the installed version, the latest stable version and the release notes when an update is available. Enter **Y** to install or press Enter to decline. Close Studio when prompted. Keep the console open until you see the result.
+
+**Upgrading from 0.4.0 or earlier?** Once only, download the official [Windows ZIP](https://github.com/danielveresbelgium/churro-document-studio/releases/latest) and copy just `update.bat` and `scripts/update.py` into the corresponding locations in your existing installation. Then run **update.bat**. For a new installation, use the commands above.
+
+The updater uses the installed Python 3.13 environment and uv. It needs a writable folder and internet access, but no Git, GitHub login or administrator rights. It checks the official Windows ZIP against GitHub’s SHA-256 digest before installing. It backs up changed program files and Studio package metadata under `.studio-backups`. Local edits to program files can be replaced. If desktop dependencies need changing, it also backs up the desktop packages and scripts. Failed installation or verification triggers rollback. Do not interrupt installation or power off during this step.
+
+Projects, settings, models, the model cache and the separate Churro environment stay in place. The updater sends no documents, settings or local paths to GitHub. GitHub may rate-limit anonymous requests. Retry later if the package or its digest is not yet available.
 
 ## Connect Churro OCR
 
