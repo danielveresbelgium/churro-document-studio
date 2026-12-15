@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.2 — 2026-12-15
+
+- **Full page**, **Selection** and **Both parts** now stand out on the OCR toolbar with a muted green background, white labels and distinct hover and disabled states. Their size, position and actions stay the same.
+- Document Restoration now has standard Windows controls to minimize, maximize, restore and close the window. It opens maximized the first time.
+- Drag the title bar to move the restored window or drag its edges and corners to resize it. Scrollbars keep controls accessible in smaller windows. Studio remembers the window size, position and maximized state when you close it.
+- Minimizing or resizing keeps your image, edits and settings in place while processing continues.
+
 ## 0.4.1 — 2026-12-14
 
 - Add a double-click Windows updater for stable GitHub releases with explicit confirmation, SHA-256 verification, staging, backup and rollback.

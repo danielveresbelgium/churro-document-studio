@@ -296,13 +296,10 @@ class Studio(RestorationTools, ImageTools, Editor, QMainWindow):
             ("both", "Beide delen|Both parts"),
             ("all", "Alle pagina’s|All pages"),
         ]:
-            action(
-                ocr,
-                label,
-                lambda op=op: self.start(op),
-                "",
-                op in ("page", "crop", "both"),
-            )
+            on_toolbar = op in ("page", "crop", "both")
+            item = action(ocr, label, lambda op=op: self.start(op), "", on_toolbar)
+            if on_toolbar:
+                self.toolbar.widgetForAction(item).setProperty("ocrStart", True)
         from .batch import Batch
 
         self.profile = PREF.value("profile", "--graph")
@@ -393,6 +390,9 @@ class Studio(RestorationTools, ImageTools, Editor, QMainWindow):
         QTabBar::tab:selected {{border-bottom:2px solid {accent};}}
         QToolBar,QTabWidget::pane {{border:0;}}
         QToolButton:disabled {{color:#828994;}}
+        QToolButton[ocrStart="true"] {{background:#346b56;color:white;border:1px solid transparent;border-radius:4px;}}
+        QToolButton[ocrStart="true"]:hover:enabled {{background:#407e65;color:white;}}
+        QToolButton[ocrStart="true"]:disabled {{background:#344a42;color:#acbdb6;}}
         QSplitter::handle {{background:{line};}}
         """)
 
@@ -536,7 +536,7 @@ class Studio(RestorationTools, ImageTools, Editor, QMainWindow):
             + (Path(self.project["source"]).name or tr2("Nieuw|New"))
             + "   ·   "
             + APP
-            + "   0.4.1"
+            + "   0.4.2"
             + self.active_label()
         )
 

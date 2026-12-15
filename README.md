@@ -1,6 +1,6 @@
-# Churro Document Studio 0.4.1
+# Churro Document Studio 0.4.2
 
-[Nederlands](README-NL.md) · [Release notes](docs/release-0.4.1.md)
+[Nederlands](README-NL.md) · [Release notes](docs/release-0.4.2.md)
 
 Churro Document Studio is a standalone Windows desktop application for transcribing historical documents. Connect a separate, configurable Churro backend to run OCR entirely on your own computer, or open existing transcripts without a GPU.
 
@@ -13,6 +13,13 @@ Review scans and transcriptions side by side. Split a register into strips, comp
 ![Studio table review with a fictional inventory](assets/studio.png)
 
 **AI transcriptions require human review.** Even a correctly recognized name can appear in the wrong row. Check names, dates and family relationships against the image before using them.
+
+## What’s new in 0.4.2
+
+- **Full page**, **Selection** and **Both parts** now stand out on the OCR toolbar with a muted green background, white labels and distinct hover and disabled states. Their size, position and actions stay the same.
+- Document Restoration now has standard Windows controls to minimize, maximize, restore and close the window. It opens maximized the first time.
+- Drag the title bar to move the restored window or drag its edges and corners to resize it. Scrollbars keep controls accessible in smaller windows. Studio remembers the window size, position and maximized state when you close it.
+- Minimizing or resizing keeps your image, edits and settings in place while processing continues.
 
 ## Document Restoration
 

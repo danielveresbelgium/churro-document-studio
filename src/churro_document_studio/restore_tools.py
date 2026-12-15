@@ -6,7 +6,7 @@ from PIL import Image
 from PIL.ImageQt import ImageQt
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
-from PySide6.QtWidgets import QDialog, QVBoxLayout, QProgressDialog
+from PySide6.QtWidgets import QDialog, QVBoxLayout, QProgressDialog, QScrollArea
 
 from .backend import PREF
 from .imaging import render
@@ -63,7 +63,12 @@ class Workspace(Studio):
         self.saved = settings(saved) if saved else None
         self.setParent(dialog, Qt.Widget)
         self.setWindowIcon(owner.windowIcon())
-        QVBoxLayout(dialog).addWidget(self)
+        # Allow a smaller window than the toolbar and controls require.
+        scroll = QScrollArea(dialog)
+        scroll.setFrameShape(QScrollArea.NoFrame)
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(self)
+        QVBoxLayout(dialog).addWidget(scroll)
         dialog.setWindowTitle(tr2("Documentrestauratie|Document Restoration")
                               + f" · {self.loading.name} · p.{self.page_number}")
         args = self.loading, self.page_number, owner.source_frame, owner.project["hash"]
@@ -156,14 +161,27 @@ class RestorationTools:
         saved = self.entry(self.page.value()).get("recipe")
         if export_only and not saved:
             return self.warn("Accepteer eerst een restauratie.|Accept a restoration first.")
-        dialog = QDialog(self)
+        dialog = QDialog(
+            self,
+            Qt.Window | Qt.WindowTitleHint | Qt.WindowSystemMenuHint
+            | Qt.WindowMinMaxButtonsHint | Qt.WindowCloseButtonHint,
+        )
         panel = None
         try:
             panel = Workspace(dialog, self, saved)
             if export_only:
                 panel.export_when_ready = True
-            dialog.setWindowState(Qt.WindowMaximized)
-            if dialog.exec() == QDialog.Accepted and panel.acceptBtn.isEnabled():
+            key = "restoration/windowGeometry"
+            geometry = PREF.value(key)
+            if not geometry or not dialog.restoreGeometry(geometry):
+                dialog.resize(1340, 850)
+                dialog.setWindowState(Qt.WindowMaximized)
+            # Keep the source page locked while editing. Qt stores the normal
+            # bounds and maximized state together, without reopening minimized.
+            result = dialog.exec()
+            PREF.setValue(key, dialog.saveGeometry())
+            PREF.sync()
+            if result == QDialog.Accepted and panel.acceptBtn.isEnabled():
                 pixels = panel.result
                 recipe = dict(state=panel.state(), profile=panel.profile.currentIndex(),
                               engine=engine.VERSION, source_sha256=self.project["hash"],

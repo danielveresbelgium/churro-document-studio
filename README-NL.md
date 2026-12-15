@@ -1,6 +1,6 @@
-# Churro Document Studio 0.4.1
+# Churro Document Studio 0.4.2
 
-[English](README.md) · [Versie 0.4.1](docs/release-0.4.1.md)
+[English](README.md) · [Versie 0.4.2](docs/release-0.4.2.md)
 
 Lees een scan en de transcriptie naast elkaar. Verdeel een register in stroken, vergelijk de oorspronkelijke XML met correcties en koppel twijfelachtige lezingen aan het bronbeeld. Studio is een onafhankelijk communityproject voor [Churro OCR](https://github.com/stanford-oval/Churro). Het is geen officieel product van Stanford University of de Churro-ontwikkelaars.
 
